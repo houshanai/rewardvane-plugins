@@ -1,0 +1,20 @@
+{
+  "name": "rewardvane",
+  "interface": {
+    "displayName": "RewardVane"
+  },
+  "plugins": [
+    {
+      "name": "rewardvane",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Finance"
+    }
+  ]
+}

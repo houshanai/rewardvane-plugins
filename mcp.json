@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "rewardvane-library": {
+      "type": "streamable-http",
+      "url": "https://rewardvane.com/api/public/mcp"
+    },
+    "rewardvane": {
+      "type": "streamable-http",
+      "url": "https://rewardvane.com/api/connector/mcp"
+    }
+  }
+}

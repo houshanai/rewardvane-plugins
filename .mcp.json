@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "rewardvane-library": {
+      "type": "http",
+      "url": "https://rewardvane.com/api/public/mcp"
+    },
+    "rewardvane": {
+      "type": "http",
+      "url": "https://rewardvane.com/api/connector/mcp"
+    }
+  }
+}

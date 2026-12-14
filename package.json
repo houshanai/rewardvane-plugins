@@ -1,0 +1,27 @@
+{
+  "name": "rewardvane-plugins",
+  "version": "0.0.1",
+  "description": "Credit cards, points programmes, travel SIMs and cashback rates, with sources. Read-only, no key.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://rewardvane.com/download/plugins",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/houshanai/rewardvane-plugins.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "rewardvane",
+    "credit-cards",
+    "rewards",
+    "points",
+    "mcp",
+    "agent-skills"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./.dsh-plugin/cordis.patch.yml"
+    }
+  }
+}

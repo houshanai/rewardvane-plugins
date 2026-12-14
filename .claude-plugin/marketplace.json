@@ -1,0 +1,32 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "rewardvane",
+  "owner": {
+    "name": "RewardVane",
+    "url": "https://rewardvane.com"
+  },
+  "metadata": {
+    "description": "RewardVane for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "rewardvane",
+      "displayName": "RewardVane",
+      "source": "./",
+      "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your own cards once you connect them.",
+      "version": "0.0.1",
+      "homepage": "https://rewardvane.com/download/plugins",
+      "repository": "https://github.com/houshanai/rewardvane-plugins",
+      "license": "MIT",
+      "category": "finance",
+      "keywords": [
+        "rewardvane",
+        "credit-cards",
+        "rewards",
+        "points",
+        "mcp",
+        "agent-skills"
+      ]
+    }
+  ]
+}

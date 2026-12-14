@@ -1,0 +1,14 @@
+{
+  "name": "rewardvane",
+  "version": "0.0.1",
+  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your own cards once you connect them.",
+  "mcpServers": {
+    "rewardvane-library": {
+      "httpUrl": "https://rewardvane.com/api/public/mcp"
+    },
+    "rewardvane": {
+      "httpUrl": "https://rewardvane.com/api/connector/mcp"
+    }
+  },
+  "contextFileName": "GEMINI.md"
+}

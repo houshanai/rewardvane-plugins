@@ -1,0 +1,35 @@
+{
+  "$schema": "https://code.claude.com/schemas/plugin.json",
+  "name": "rewardvane",
+  "displayName": "RewardVane",
+  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your own cards once you connect them.",
+  "version": "0.0.1",
+  "skills": "./skills/",
+  "mcpServers": {
+    "rewardvane-library": {
+      "type": "http",
+      "url": "https://rewardvane.com/api/public/mcp"
+    },
+    "rewardvane": {
+      "type": "http",
+      "url": "https://rewardvane.com/api/connector/mcp"
+    }
+  },
+  "author": {
+    "name": "RewardVane",
+    "url": "https://rewardvane.com"
+  },
+  "homepage": "https://rewardvane.com/download/plugins",
+  "repository": "https://github.com/houshanai/rewardvane-plugins",
+  "license": "MIT",
+  "icon": "./assets/icon.png",
+  "privacyPolicyUrl": "https://rewardvane.com/privacy",
+  "keywords": [
+    "rewardvane",
+    "credit-cards",
+    "rewards",
+    "points",
+    "mcp",
+    "agent-skills"
+  ]
+}
