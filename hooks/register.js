@@ -333,6 +333,31 @@ function renderWallet(Box, Text, Button, data, redraw, rowsOf) {
   return rows;
 }
 
+function labelledDay(prefix, value) {
+  return typeof value === 'string' && value !== '' ? `${prefix} ${value}` : '';
+}
+
+function benefitRegistrationOf(benefit) {
+  const item = objectOf(benefit);
+  if (item.needs_registration !== true) return '';
+  if (item.registration_evidence !== 'user_record')
+    return 'registration state unavailable';
+  if (item.registered === true) return 'user record on phone: registered';
+  if (item.registered === false) return 'user record on phone: not registered';
+  return 'registration state unavailable';
+}
+
+function offerStateOf(offer) {
+  const item = objectOf(offer);
+  if (item.registration_evidence !== 'user_record')
+    return 'registration state unavailable';
+  const state = item.state;
+  if (state === 'added') return 'user record on phone: added';
+  if (state === 'available') return 'user record on phone: not added';
+  if (state === 'redeemed') return 'user record on phone: redeemed';
+  return 'registration state unavailable';
+}
+
 function renderBenefits(Text, data, rowsOf) {
   if (data.benefits === null || data.benefits === undefined) {
     return [Text({ children: ['Benefits are not shared with this key.'] })];
@@ -350,8 +375,8 @@ function renderBenefits(Text, data, rowsOf) {
             benefit.left === null || benefit.left === undefined
               ? ''
               : `left ${benefit.left}`,
-            String(benefit.period_end || ''),
-            objectOf(benefit.decision).can_enrol === true ? 'enrol first' : '',
+            labelledDay('ends', benefit.period_end),
+            benefitRegistrationOf(benefit),
           ]),
         ],
       }),
@@ -374,8 +399,9 @@ function renderOffers(Text, data, rowsOf) {
             String(offer.merchant || ''),
             String(offer.card_name || ''),
             String(offer.summary || ''),
-            String(offer.expires || ''),
-            String(offer.state || ''),
+            labelledDay('sign up by', offer.signup_by),
+            labelledDay('ends', offer.expires),
+            offerStateOf(offer),
           ]),
         ],
       }),

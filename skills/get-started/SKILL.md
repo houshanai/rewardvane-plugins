@@ -5,6 +5,8 @@ description: Connect, check, reconnect or revoke the person's RewardVane workspa
 
 # Connect RewardVane
 
+Use personal tools only in a private session with the account owner. In a shared chat, ask them to switch to a private session before any personal call. Keep private details out of public queries.
+
 Uses the `rewardvane` server. The host signs the person in with OAuth; the person then allows the exact connection in the RewardVane app on their phone. Never ask for or paste a connection key in this plugin.
 
 ## Tool
@@ -25,6 +27,6 @@ Uses the `rewardvane` server. The host signs the person in with OAuth; the perso
 
 ## Boundaries
 
-- Memo and activity suggestions each need their own permission, explicit approval of the preview and confirmation on the phone. An existing connection gains no new permission on update.
+- Memo and activity suggestions each need their own permission, explicit approval of the preview and confirmation on the phone. `can_manage_activities` false or absent in a fresh status means this connection cannot manage activity records; an existing connection gains no new permission on update.
 - Balances, transactions, card numbers, phone numbers, precise places, credentials and free notes are never in the view.
 - Do not create a second authorization silently, do not refresh personal data in the background, and do not charge a personal reading just to redraw, filter or change tabs in an answer already returned.

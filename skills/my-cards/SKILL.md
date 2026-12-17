@@ -5,6 +5,8 @@ description: Read shared RewardVane cards, accounts, benefits, offers, dates, su
 
 # The person's own cards
 
+Use personal tools only in a private session with the account owner. In a shared chat, ask them to switch to a private session before any personal call. Keep private details out of public queries.
+
 Uses the `rewardvane` server. It reads a small summary the person's phone made for this connection, and only the parts they allowed. Connecting it opens a RewardVane page to sign in, and the person allows the connection in the RewardVane app on their phone. Nothing answers until they have.
 
 Use only the tools and fields advertised by this connection. If preparation is unavailable, ask one question at a time in conversation. Keep every constraint. If a required input or tool is missing, pause and explain which part is unavailable. A missing workspace or comparison tool never authorizes a series of separate paid reads. Refresh the host’s tool list after a connection change.
@@ -17,7 +19,7 @@ Use only the tools and fields advertised by this connection. If preparation is u
 
 ## Route and prepare the task first
 
-- For an incomplete, ambiguous, corrected or cancelled workflow, call `prepare_task` before execution when offered. It is free even when the connection is not ready. Continue with the returned `draft` and exactly one structured `reply` (`choice`, text, `unsure`, `cancel` or `revise`); a repeated choice must not execute or charge anything. In a host without choices, present the same question as text. When `ready`, execute the named original tools under their own authorization and metering; preparation itself never substitutes for them.
+- For an incomplete, ambiguous, corrected or cancelled workflow, call `prepare_task` before execution when offered. It is free even when the connection is not ready. Continue with the returned `draft` and exactly one structured `reply` (`choice`, text, `unsure`, `cancel` or `revise`); a repeated choice must not execute or charge anything. A correction to the transaction, object, route, channel, account or date retires dependent self-reports, conditional evidence and in-flight conclusions; keep independent preferences, do not delete an unchanged value or evidence supplied in the same turn, and never widen the object just because a filter is unsupported. In a host without choices, present the same question as text. When `ready`, execute the named original tools under their own authorization and metering; preparation itself never substitutes for them.
 
 - "My", "mine", "should I use" or an authorized wallet question uses this server. A market question or a comparison of named public cards uses the `card-library` or `which-card` skill. When both are asked, answer the personal and public comparisons separately with their conditions. If the target is unclear, ask first; never answer a personal question with the whole-library winner.
 - Not connected, waiting for the phone, partially authorized, stale, quota exhausted, revoked and empty-wallet states are different answers: say the state and the recovery step. After revocation or an account switch, discard earlier results instead of presenting them as current.
@@ -39,7 +41,7 @@ Use only the tools and fields advertised by this connection. If preparation is u
 
 Use the sections returned for the selected task. A section outside that task may be null even when the connection allows it. Do not refresh or widen the read without the person's request.
 
-For each metered answer, follow a current language request first. Use a fresh, authorized `preference_context` when available. Keep original amounts in their own currencies. A display currency cannot establish what the merchant charged. Mention the valuation source, missing rates and stale data. Do not pass preferences, held card selections, activity reports or limits to a public comparison.
+For each metered answer, follow a current language request first. Use only a fresh, authorized `preference_context`; missing, stale or unauthorized preferences are unknown, never a cash, travel or balanced choice. Language and display currency affect presentation only and cannot establish what the merchant charged. Mention the valuation source, missing rates and stale data. Do not pass preferences, held-card selections, activity reports or limits to a public comparison, and do not infer which cards the person holds from conversation.
 
 When a registration is missing, show its name, deadline and only the current comparison’s `registration_url` while valid. Never substitute a source page or invent a link. If the person says they registered, confirm the card, activity and period before recalculating. State that the report is for this calculation only. To save a change, follow the activity workflow below. Never use a memo as a substitute.
 
@@ -81,16 +83,15 @@ When a registration is missing, show its name, deadline and only the current com
 
 ## Activity records
 
-- Only if the person asks to save the change, check for a dedicated suggestion tool, a separate grant and a fresh, exact account, activity and period. Otherwise guide them to the corresponding record in the app. Never match on a label alone.
-- Use the exact `activity_proposal` from one fresh authorized benefit or offer. It carries the target, registration_version, view_rev and view_as_of. If absent or the action differs, stop. Never reconstruct identifiers. Preview register or cancel and ask for confirmation before sending current_self_report evidence. Wait for the phone’s receipt. Pending, refused, expired, conflicting and undone requests do not establish a saved change. Explain how to undo a saved change on the phone. Use a fresh authorized view before recalculating. A saved record never establishes that the bank enrolled or unenrolled anyone.
+- Only if the person asks to save the change, require the dedicated tools, `can_manage_activities` in a fresh status, the relevant benefit or offer scope, and an exact account, activity and period. Missing support is an unavailable capability: guide them to the corresponding record in the app. Never match on a label alone.
+- Use the exact `activity_proposal` from one fresh authorized benefit or offer. It carries the target, registration_version, view_rev and view_as_of. If absent, stale or for another action, stop; never reconstruct identifiers. Preview register or cancel and get confirmation for that exact target before sending current_self_report evidence.
+- Send a confirmed proposal once. `duplicate: true` means the same still-pending request was returned, not a second write; do not resend a settled fingerprint as a retry. Read `get_activity_proposal` when asked. `pending`, `declined`, `expired` and `conflicted` are not saved changes; `applied` means the phone saved a user record with its receipt and undo window; `undone` means the phone restored the earlier record. None of these states is issuer confirmation.
+- Explain how to undo a saved change on the phone. `binding.kind: none` means no unique local consumption-activity mapping; `tracked_activity` is only the local tracking link. Use a fresh authorized view before recalculating.
 - Discard earlier self-reports when the purchase, route, date or account changes. Never reuse previous cap usage across periods. Use the reported net and fee breakdown as returned. Never infer that a missing wallet charge is zero.
 
 ## Memo suggestions
 
-1. Only when the person asks, one memo at a time.
-2. Show them the title, day, note and reminder, and get a yes for that exact memo.
-3. Call `propose_memo`. It is a suggestion: say it waits for them to confirm it in the RewardVane app. Never say it was added or that a reminder is set.
-4. Use `get_memo_proposal` only if they ask what became of it.
+Only when the person asks, one memo at a time: show the exact title, day, note and reminder and get a yes; call `propose_memo`; say it waits for confirmation in the RewardVane app, never that it was added or that a reminder is set. Use `get_memo_proposal` only if they ask what became of it; `pending`, `declined` and `expired` are not added memos.
 
 ## Do not
 
