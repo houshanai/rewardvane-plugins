@@ -1,5 +1,6 @@
 # DeepSeek Harness bundle layer for RewardVane: one row, the package’s own
-# module, which mounts the card library server and the skills.
+# module, which registers the card library, the OAuth personal connector
+# and the skills with the host services.
 - insert:
     - id: rewardvane
       name: "rewardvane-plugins/.dsh-plugin/index.mjs"

@@ -1,13 +1,18 @@
 {
   "name": "rewardvane",
-  "version": "0.0.1",
-  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your own cards once you connect them.",
+  "version": "0.0.2",
+  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace once you connect it.",
   "mcpServers": {
     "rewardvane-library": {
-      "httpUrl": "https://rewardvane.com/api/public/mcp"
+      "url": "https://rewardvane.com/api/public/mcp",
+      "type": "http"
     },
     "rewardvane": {
-      "httpUrl": "https://rewardvane.com/api/connector/mcp"
+      "url": "https://rewardvane.com/api/connector/mcp",
+      "type": "http",
+      "oauth": {
+        "enabled": true
+      }
     }
   },
   "contextFileName": "GEMINI.md"

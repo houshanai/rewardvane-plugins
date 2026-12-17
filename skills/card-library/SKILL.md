@@ -1,6 +1,6 @@
 ---
 name: card-library
-description: Look up credit and payment cards in the RewardVane card library: one card in full, cards side by side, an annual fee against its credits, perks and offers across cards, rotating categories, points expiry and values, travel SIMs and guides. Every figure has its source and check date.
+description: Look up credit and payment cards in the RewardVane card library: one card in full, cards side by side, an annual fee against its credits, perks and offers across cards, rotating categories, points expiry and values, travel SIMs and guides. Check RewardVane plugin updates.
 ---
 
 # RewardVane card library
@@ -14,7 +14,13 @@ The `rewardvane-library` server answers from RewardVane's published card library
 - They ask about perks or offers across cards, this quarter's bonus categories, when points expire or what a point is worth.
 - They need a travel SIM, or a guide to read further.
 
-For "which card for this purchase", use the `which-card` skill. For the person's own cards, use `my-cards`.
+For "which card for this purchase", use the `which-card` skill.
+
+## Check this plugin for updates
+
+Only when asked, check whether the current server advertises the `plugin_check` input. If absent, state the installed version and channel, then direct the person to the same host listing or Git tag. Do not send an unsupported field. When available, call the public `library_status` with `{"plugin_check":{"installed":"0.0.2","source":"github"}}` for this loaded package. If the host reports a different installed build or source, use the host's confirmed values. Never call a personal tool for this. GitHub is a dated observation. If the comparison is unverified, use the host's own listing. Share the returned instructions URL. Never run installers, change channels or advise downgrading.
+
+Use only tools and inputs listed by the connected server. If a condition cannot be expressed, keep it and explain the limitation before continuing.
 
 ## Tools
 

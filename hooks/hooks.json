@@ -1,0 +1,4 @@
+{
+  "description": "RewardVane workspace pane for Claude Code",
+  "modules": ["./register.js"]
+}

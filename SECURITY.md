@@ -1,6 +1,6 @@
 # Security
 
-This repository holds manifests and skill files. It runs no code of its own, except the small module that tells DeepSeek Harness which server and skills to load.
+This repository contains manifests, skills and two host integrations. The DeepSeek Harness module registers skills and MCP connections. The Claude Code mod requests the workspace through the host’s MCP client when you open or refresh its pane. It keeps the answer in memory and does not poll. The host manages sign-in and credentials.
 
 To report a vulnerability in these files or in the RewardVane servers they point to, use the contact in https://rewardvane.com/.well-known/security.txt. How reports are handled: https://rewardvane.com/security. Please do not open a public issue for it.
 

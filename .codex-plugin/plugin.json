@@ -1,7 +1,7 @@
 {
   "name": "rewardvane",
-  "version": "0.0.1",
-  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your own cards once you connect them.",
+  "version": "0.0.2",
+  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace once you connect it.",
   "author": {
     "name": "RewardVane",
     "url": "https://rewardvane.com"
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "RewardVane",
     "shortDescription": "Sourced card and points facts",
-    "longDescription": "RewardVane answers questions about credit and payment cards from a library that states where each fact came from and when it was last checked. Look up a card in full, compare cards side by side, and see which of the cards you name pays most on a purchase, with the reward worked out by fixed, published rules. Check whether an annual fee is covered by the credits a card lists, find perks and current offers across cards, see rotating bonus categories by quarter, find out when points expire and what they are worth as a reference, and read what cashback portals show for a shop. It also covers travel SIMs and payment-tool support rules, with guides to read further.\n\nThe card library is read-only and needs no account or key. It does not see anyone’s wallet, makes no approval or eligibility predictions, gives no personal financial advice, and states plainly when the library does not have an answer instead of filling the gap. Numbers are published facts with their source and date; sources disagree sometimes, and the library says so.\n\nConnect your RewardVane account to also read your own summary: the cards you hold, benefits left, offers, deadlines and which of your cards to use for a kind of spending. You choose what it may read, and you allow it in the RewardVane app on your phone.\n\nIn assistants that show apps, the ranking for a purchase, the card sheet and your overview appear beside the answer: expand a card, open its page or ask a follow-up with a tap.",
+    "longDescription": "RewardVane answers questions about credit and payment cards from a library that states where each fact came from and when it was last checked. Look up a card in full, compare cards side by side, and see which of the cards you name pays most on a purchase, with the reward worked out by fixed, published rules. Check whether an annual fee is covered by the credits a card lists, find perks and current offers across cards, see rotating bonus categories by quarter, find out when points expire and what they are worth as a reference, and read what cashback portals show for a shop. It also covers travel SIMs and payment-tool support rules, with guides to read further.\n\nThe card library is read-only and needs no account or key. It does not see anyone’s wallet, makes no approval or eligibility predictions, gives no personal financial advice, and states plainly when the library does not have an answer instead of filling the gap. Numbers are published facts with their source and date; sources disagree sometimes, and the library says so.\n\nConnect your RewardVane account to read your shared cards, benefits and dates. Additional workspace views and actual purchase comparisons depend on the current server and phone app. You choose each scope, and you allow the connection in the RewardVane app on your phone.\n\nWhen the server offers a view and your assistant supports apps, you can see a purchase ranking, the card sheet and your workspace or overview beside the answer.",
     "developerName": "RewardVane",
     "category": "Finance",
     "capabilities": [

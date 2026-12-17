@@ -1,7 +1,7 @@
 {
   "name": "rewardvane-plugins",
-  "version": "0.0.1",
-  "description": "Credit cards, points programmes, travel SIMs and cashback rates, with sources. Read-only, no key.",
+  "version": "0.0.2",
+  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace once you connect it.",
   "private": true,
   "type": "module",
   "license": "MIT",
