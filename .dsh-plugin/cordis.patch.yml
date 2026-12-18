@@ -1,6 +1,19 @@
-# DeepSeek Harness bundle layer for RewardVane: one row, the package’s own
-# module, which registers the card library, the OAuth personal connector
-# and the skills with the host services.
 - insert:
     - id: rewardvane
       name: "rewardvane-plugins/.dsh-plugin/index.mjs"
+    - id: mcp-server-rewardvane-library
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: rewardvane-library
+        transport: streamable-http
+        url: "https://rewardvane.com/api/public/mcp"
+        toolLoading: on-demand
+    - id: mcp-server-rewardvane
+      name: '@deepseek-ai/dsh-mcp-manager/server'
+      config:
+        serverName: rewardvane
+        transport: streamable-http
+        url: "https://rewardvane.com/api/connector/mcp"
+        toolLoading: on-demand
+        oauth:
+          credentialKey: mcp-client/rewardvane

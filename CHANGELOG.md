@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.0.4
+
+- Added Google Antigravity installation guidance for the portable Agent Plugins package, including local validation, discovery checks and the remaining OAuth boundary.
+- Updated Google host selection guidance: free, Google AI Pro and Google AI Ultra terminal users are directed to Antigravity, while Gemini CLI guidance is limited to accounts it still serves.
+- Corrected plugin update guidance. Claude Code updates are reloaded explicitly, Codex refreshes the marketplace and reinstalls because it has no separate plugin-update subcommand, and Antigravity Git or local installs are reinstalled when a newer package is available.
+- Made the Claude Code hooks manifest explicit for Gemini CLI hook discovery. Gemini accepts the extension without treating the Claude mod metadata as a broken Gemini hook configuration.
+- Declared the Harness manifest format, validated Harness range and bundled display icon in the Harness package. The manager can reject an incompatible Harness instead of loading an untested bundle.
+- Updated point-value wording for governed programme-level rows and fixed-redemption routes. Assistants report the server's exact per-unit and total values and never recalculate, convert units or infer card earning and transfer eligibility from them.
+- Made card-and-programme link pagination explicit. A non-null `next_offset` means there are more rows for the same filters, not that the first page was the whole set.
+- Added separate Muse custom connector requests for public lookups and optional personal access. Updated Hermes, Grok Bot and ChatGPT/dots guidance for shared accounts and sign-in.
+- Personal comparisons can ask for a missing balance or redemption condition one question at a time. You can skip a question and still see the current recommendation, with possible extra rewards shown separately.
+
 ## 0.0.3
 
 - Clarified multi-turn corrections: changed purchase, object, route or account facts retire dependent self-reports and conditional evidence, while unchanged values and independent preferences are not discarded.

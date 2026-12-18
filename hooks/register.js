@@ -563,7 +563,7 @@ export function register(on) {
       focus: true,
       closeOnEscape: true,
     });
-    if (opening === loadGeneration) await load($);
+    if (opening === loadGeneration) $.clock.after(0, () => load($));
     return {};
   });
 

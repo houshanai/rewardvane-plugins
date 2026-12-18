@@ -3,7 +3,7 @@
   "name": "rewardvane",
   "displayName": "RewardVane",
   "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace where the current connection offers it.",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "skills": "./skills/",
   "author": {
     "name": "RewardVane",

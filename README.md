@@ -16,12 +16,15 @@ When supported, the assistant can show a card or a ranking beside the answer. In
 
 ## Install
 
+Choose the host that matches your account. For Google's terminal agents, use Antigravity for a free, Google AI Pro or Google AI Ultra account; Gemini CLI is now intended for organizations on Gemini Code Assist Standard or Enterprise, or legacy paid API and Vertex authentication.
+
 **Claude Code**
 
 ```
-/plugin marketplace add houshanai/rewardvane-plugins
-/plugin install rewardvane@rewardvane
+claude plugin install rewardvane --marketplace houshanai/rewardvane-plugins
 ```
+
+Inside an existing session, `/plugin marketplace add houshanai/rewardvane-plugins` then `/plugin install rewardvane@rewardvane` does the same in two steps.
 
 **Codex**
 
@@ -32,11 +35,21 @@ codex plugin add rewardvane@rewardvane
 
 You can also open `/plugins` and install RewardVane there.
 
+**Google Antigravity**
+
+```
+agy plugin install https://github.com/houshanai/rewardvane-plugins
+```
+
+This uses the portable Agent Plugins manifest in this repository. Check what the host discovered with `agy plugin list --json`. The personal server's OAuth flow still depends on the host and the RewardVane server completing their respective authorization steps; do not treat installation as proof that personal access is authorized.
+
 **Gemini CLI**
 
 ```
 gemini extensions install https://github.com/houshanai/rewardvane-plugins
 ```
+
+Use this line only for a Gemini CLI installation that still serves your account. Gemini CLI enforces trust in the workspace or local source before extension management; install from a workspace you trust and review its extension consent prompt. Antigravity can import an existing Gemini extension with `agy plugin import gemini`, but installing this repository directly is the cleaner path.
 
 **DeepSeek Harness**
 
@@ -44,17 +57,29 @@ gemini extensions install https://github.com/houshanai/rewardvane-plugins
 dsh plugin --profile web add github:houshanai/rewardvane-plugins
 ```
 
-DeepSeek Harness gets both servers and all skills. The personal server appears in its MCP manager; authorize it explicitly there before any personal tool can connect.
+DeepSeek Harness gets both servers and all skills. The bundle declares its tested Harness range in `engines.dsh`; do not bypass a compatibility refusal without understanding the risk. The personal server appears in its MCP manager; authorize it explicitly there before any personal tool can connect.
 
 **ChatGPT, the Claude app and other MCP clients**
 
-Add `https://rewardvane.com/api/public/mcp` as a custom MCP server or connector (no sign-in). Add `https://rewardvane.com/api/connector/mcp` the same way for your own cards; it asks you to sign in. In the Gemini app, use only the public library. For Gemini CLI sign-in, see below.
+Where the client offers a custom MCP server or connector, add `https://rewardvane.com/api/public/mcp` (no sign-in). Add `https://rewardvane.com/api/connector/mcp` the same way for your own cards; it asks you to sign in and then requires approval in the phone app. In the Gemini app, use only the public library. For Gemini CLI sign-in, see below.
 
 Step-by-step for each assistant, with copy buttons: https://rewardvane.com/download/plugins
 
 ## Other MCP clients
 
 Use a private conversation for your cards. In a shared, team or multi-user setting, connect only the public card library. Choose what to share when you sign in and confirm on your phone. If a tool is missing, check the connection or open the RewardVane app.
+
+### Google Antigravity
+
+Antigravity CLI 1.5.9 and later reads this package's Agent Plugins 1.0.0 manifest. Unzip the universal package into a `rewardvane` folder, then validate and install that folder:
+
+```sh
+agy plugin validate ./rewardvane
+agy plugin install ./rewardvane
+agy plugin list --json
+```
+
+Installing the package does not authorize personal data. When the `rewardvane` server asks for OAuth, complete the browser sign-in and then allow the exact connection in the phone app. If the OAuth step is unavailable in a remote or headless session, use only the public library there. GitHub installation is `agy plugin install https://github.com/houshanai/rewardvane-plugins`; Marketplace listings, if any appear later, are separate and should use the host's own listing.
 
 ### Hermes Agent
 
@@ -71,63 +96,40 @@ For your own cards, use a private Hermes profile and sign in through your browse
 hermes mcp add rewardvane --url https://rewardvane.com/api/connector/mcp --auth oauth
 ```
 
-Approve the connection in the RewardVane app. Run `hermes mcp test rewardvane` to check the personal connection.
+Approve the connection in the RewardVane app. Run `hermes mcp test rewardvane` to check the personal connection. In an already open Hermes session, run `/reload mcp` after adding a server. On a remote or headless host, Hermes can print the authorization URL and accept the final redirect URL pasted back; use its exact prompt rather than copying a loopback address into another machine's browser.
 
 ### Grok Bot
 
-Open **Connect apps**, choose **Add a custom connector**, then **Remote HTTPS**. Use `https://rewardvane.com/api/public/mcp` for the public library without headers. For your own workspace, add `https://rewardvane.com/api/connector/mcp`, complete OAuth in the browser, and allow the exact connection in the phone app. Leave the optional OAuth client fields empty unless you deliberately registered a client of your own; the server supports OAuth discovery and dynamic registration. Attach the installed app with `@` in chat. Grok Bot app connections are account-wide, and team connector policy can block a custom server. If a shared or team Bot can use the account, connect only the public library there.
+Open **Connect apps**, choose **Add a custom connector**, then **Remote HTTPS**. Use `https://rewardvane.com/api/public/mcp` for the public library without headers. For your own workspace, add `https://rewardvane.com/api/connector/mcp`, complete OAuth in the browser, and allow the exact connection in the phone app. Leave the optional OAuth client fields empty unless you deliberately registered a client of your own; the server supports OAuth discovery and dynamic registration. Attach the installed app with `@` in chat. Grok Bot app connections are account-wide rather than private to one Bot, and a Team Bot can use connectors its owner added when teammates use it. Team connector policy can also block a custom server. If a shared or team Bot can use the account, connect only the public library there.
 
 ### ChatGPT and dots
 
-In ChatGPT, open **Plugins**, select the plus button, then **Add custom MCP server**. Enter `https://rewardvane.com/api/public/mcp` and choose no authentication for the public library, or enter `https://rewardvane.com/api/connector/mcp` and choose OAuth for your own workspace. Create the plugin, install it, review the tools it discovered, then mention it with `@` in a conversation. The personal connection still requires approval in the phone app.
+Custom MCP server creation in ChatGPT is workspace-oriented. Where your plan and role offer it, open **Plugins**, select the plus button, then **Add custom MCP server**. Enter `https://rewardvane.com/api/public/mcp` and choose no authentication for the public library, or enter `https://rewardvane.com/api/connector/mcp` and choose OAuth for your own workspace. Test and publish the connection as the workspace requires, review the tools it discovered, then mention it with `@` in a conversation. The personal connection still requires approval in the phone app. If **Add custom MCP server** is absent, direct custom MCP access is unavailable for that account; do not treat a dot as a way around it.
 
-If your dot is not offered the plugin, use it in an ordinary ChatGPT chat. Review your dot’s permissions before scheduling tasks. Use only the public library with a shared dot.
+A dot can use plugins already installed and enabled for the account, within the permissions the dot and connector already have. If your dot is not offered the plugin, use it in an ordinary ChatGPT chat. Review your dot’s permissions before scheduling tasks. Use only the public library with a shared dot.
 
 ### Muse personal assistant
 
-Open the Muse app, go to **Settings** → **Connectors**, and look for a custom remote MCP connector. If that entry is offered, use `https://rewardvane.com/api/public/mcp` for the public library. Use `https://rewardvane.com/api/connector/mcp` only when the connector explicitly supports OAuth; finish the browser sign-in and then allow the exact connection in the RewardVane phone app. If no custom remote MCP connector is offered, MCP access is unavailable there; use https://rewardvane.com/mcp for a supported connection path instead. If the connector exists but does not explicitly support OAuth, use only the public library there and treat personal access as unavailable.
+In Muse, check **Settings → Connectors** for an existing connection. If you can add custom connectors, paste the request you need into a Muse chat. No plugin download is required.
 
-### Muse Code
+- Public library. “Add a custom connector called RewardVane Library. Use Streamable HTTP for the remote MCP endpoint https://rewardvane.com/api/public/mcp without sign-in.”
+- Optional personal access. “Add a custom connector called RewardVane Personal. Use Streamable HTTP for the remote MCP endpoint https://rewardvane.com/api/connector/mcp with OAuth. After I authorize it, check my connection status.”
 
-Use Muse Code's own MCP settings rather than installing this plugin package. In `$XDG_CONFIG_HOME/muse/settings.json` (or `~/.config/muse/settings.json` when `XDG_CONFIG_HOME` is unset), add the public server, and optionally your own server:
-
-```json
-{
-  "schema_version": 1,
-  "mcpServers": {
-    "rewardvane-library": {
-      "type": "streamable-http",
-      "url": "https://rewardvane.com/api/public/mcp"
-    },
-    "rewardvane": {
-      "type": "streamable-http",
-      "url": "https://rewardvane.com/api/connector/mcp"
-    }
-  }
-}
-```
-
-Omit the `rewardvane` entry if you only want the public library. For personal access, run:
-
-```sh
-muse mcp login rewardvane
-```
-
-Sign in to RewardVane in your browser, then approve the connection in the mobile app. Start a new session after signing in. For browser or callback options, run `muse mcp login --help`.
+Review the permissions in the browser and approve the connection in the RewardVane phone app. Never paste credentials into chat. If OAuth is unavailable, use only the public library. Try asking which cards suit a purchase and ask Muse to check any missing details first. A registration or reminder suggestion needs separate confirmation on your phone. It cannot enroll you with an issuer or make a payment.
 
 ### Gemini CLI personal connection
 
-Gemini CLI can discover OAuth for a remote HTTP MCP server. It needs a local browser and a loopback redirect; finish the RewardVane sign-in there, then allow the connection in the phone app. In a headless, container or SSH environment without that redirect, the personal connection is unavailable even though the public library still works. Use these instructions only in Gemini CLI; compatibility with other Google clients is not verified and is not promised here.
+Gemini CLI can discover OAuth for a remote HTTP MCP server. It needs a local browser and a loopback redirect; finish the RewardVane sign-in there, then allow the connection in the phone app. In a headless, container or SSH environment without that redirect, the personal connection is unavailable even though the public library still works. Since 2026-06-18, free individual, Google AI Pro and Google AI Ultra accounts are served by Antigravity rather than Gemini CLI; use these instructions only in a Gemini CLI installation that still serves your account (principally Gemini Code Assist Standard or Enterprise, or legacy paid API and Vertex authentication). Compatibility with other Google clients is not verified and is not promised here.
 
 ## Availability
 
-Version 0.0.3 tightens guidance for corrections, activity receipts and unavailable capabilities. Your host, the connected server, the phone app and your permissions determine which tools and views you can use. Updating this package alone cannot enable account features, expand authorization or change calculation rules. If a tool or input is missing, refresh the host’s tool list and check the connection; the assistant should say which capability is unavailable instead of guessing or widening a query.
+Version 0.0.4 updates programme-specific point-value guidance, host installation choices and DeepSeek Harness compatibility metadata. Your host, the connected server, the phone app and your permissions determine which tools and views you can use. Updating this package alone cannot enable account features, expand authorization or change calculation rules. If a tool or input is missing, refresh the host’s tool list and check the connection; the assistant should say which capability is unavailable instead of guessing or widening a query.
 
 ## Updates
 
 Ask “Check for RewardVane plugin updates”. If the server supports version checks, the assistant can compare this package with its own channel. Otherwise check the installed version in the host against the same source. Website downloads and Git releases can differ. No wallet access is needed. Card data and calculations run on the server. Refresh the host’s tool list when tools change and review any new permissions separately.
 
-In Claude Code, enable auto-update in the RewardVane marketplace settings or run `claude plugin update rewardvane@rewardvane`. For a Git install in Gemini CLI, opt into `--auto-update` when installing or run `gemini extensions update rewardvane`. For a local Gemini install, refresh the original folder first. Restart Gemini CLI after updating. In Codex, `codex plugin marketplace upgrade rewardvane` refreshes the Git marketplace. Check the installed version in `/plugins`. In DeepSeek Harness, keep the same profile and package source.
+In Claude Code, enable auto-update in the RewardVane marketplace settings or run `claude plugin update rewardvane@rewardvane`, then run `/reload-plugins` or start a new session. In Codex there is no separate plugin-update subcommand: run `codex plugin marketplace upgrade rewardvane`, then `codex plugin add rewardvane@rewardvane`, and check the installed version in `/plugins`. In Google Antigravity, Marketplace installs in the app are updated by the host; for a GitHub or local install, Antigravity CLI 1.6.0 documents no `agy plugin update`, so check the version with `agy plugin list --json` and reinstall the newer package from the same source. For a Git install in Gemini CLI, opt into `--auto-update` when installing or run `gemini extensions update rewardvane`; for a local Gemini install, refresh the original folder, run the same update command, then restart Gemini CLI. Gemini shows a fresh consent review when MCP entries, context, hooks, skills or files change; do not bypass it without reviewing the source. In DeepSeek Harness, keep the same profile and package source; install the newer artifact or repository revision in that profile and restart when the manager says it is required. The bundle declares the Harness versions it was validated with, and the manager refuses an incompatible target instead of widening permissions.
 
 ## Your data
 
