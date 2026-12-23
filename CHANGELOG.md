@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.5
+
+- Purchase rankings now lead with one row per product in the public library and one row per actual held account in the personal comparison, without merging membership, caps or registration across accounts: the highest attainable `ranking_value` for the chosen preference and `ranking_mode`, with the same path, deciding rule, extras and required conditions; `base_net` is the regular base value, not an ordinary-member promotional tier, and is shown with the confirmed `net` only as secondary comparisons, with an ordinary tier side by side only when the service returns one. Switching cash, airline, hotel, travel or both re-ranks from the tool without changing earned units, conditions or fees. An omitted personal preference is left unset so the service uses a fresh authorized app preference or its own default instead of a cash value filled in for you.
+- Clarified checkout facts: merchant category, checkout channel and wallet or platform are independent. An in-app mobile-wallet payment such as Apple Pay inside an app is not assumed to be an in-store card-present payment from a dining category, nor excluded merely for being in-app; the tool's conditions decide. Confirming that a payment was made does not mean a reward has been earned or credited.
+- Clarified membership-tier handling: an unknown tier shows only a conditional upper bound, and a tier known to be insufficient does not recommend the higher-tier path.
+- Clarified personal data use: assistants read only authorized facts, ask for missing facts, and synchronize or save records only when the person explicitly requests and confirms it through tools that actually support the action. They never enroll with a bank or upgrade membership on the person's behalf.
+- Updated the `which-card` and `my-cards` skills for the current `value_preference`, `ranking_mode` and `valuation_tier` schemas, including one-at-a-time condition questions, non-cash third-party valuation notes and one-row-per-product ranking presentation.
+
 ## 0.0.4
 
 - Added Google Antigravity installation guidance for the portable Agent Plugins package, including local validation, discovery checks and the remaining OAuth boundary.

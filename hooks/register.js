@@ -428,19 +428,27 @@ function renderComparison(Text, data, rowsOf) {
   return rowsOf(
     'ranked',
     ranked,
-    (item, index) =>
-      Text({
+    (item, index) => {
+      const rankedValue = moneyOf(item.ranking_value);
+      const confirmed = moneyOf(item.net);
+      const confirmedPart =
+        confirmed !== '' && confirmed !== rankedValue
+          ? `confirmed ${confirmed}`
+          : '';
+      return Text({
         children: [
           line([
             `${index + 1}. ${String(objectOf(item.card).name || item.card_name || '')}`,
-            moneyOf(item.net),
-            decisionOf(item.decided_by),
+            rankedValue,
+            decisionOf(item.ranking_rule),
+            confirmedPart,
             listOf(item.held_cards)
               .map((held) => String(held.name || ''))
               .join(', '),
           ]),
         ],
-      }),
+      });
+    },
     Text({ children: ['No linked card could be compared.'] })
   );
 }
