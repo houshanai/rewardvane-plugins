@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.6
+
+- Added a lightweight, credential-free DeepSeek Harness browser client (`dsh.client` with `exports["./client"]`): a right-sidebar RewardVane starter pane available before and after sign-in with quick prompts, card-library starters and explicit MCP OAuth guidance, plus structured tool-result views for purchase rankings, card details, personal workspaces, overviews and task preparation. The client holds no key, makes no network request on its own and never bypasses the DSH MCP manager's explicit OAuth flow.
+- Declared the Skybridge/Apps SDK compatibility resource alias (`text/html+skybridge`) beside the MCP Apps resource (`text/html;profile=mcp-app`), with `openai/outputTemplate` pointing at the alias, `_meta.ui.visibility` for model and app use, `openai/widgetAccessible`, `openai/widgetPrefersBorder`, `openai/widgetDescription` and tool invocation status text, so ChatGPT, Claude, Grok Bot and Muse all render the interactive views.
+- Extended the view runtime to hydrate synchronously from `window.openai` and `openai:set_globals` as well as the standard MCP Apps handshake, including stringified and `structuredContent`-wrapped ChatGPT outputs, and to answer a legacy `openai/callTool` probe without ever calling tools itself. Refined card, ranking, overview and workspace styling for clear hierarchy, dark and light parity, narrow layouts and accessible focus states.
+- Verified the Claude Code workspace pane against the latest mod interfaces: explicit numbered tab and refresh hotkeys, local-only redraws after one authorized reading, clear refusal states and no timers, persistence or network calls in the bundle. Kept the plugin version at 0.0.6 across all host manifests and the public plugin repository.
+
 ## 0.0.5
 
 - Purchase rankings now lead with one row per product in the public library and one row per actual held account in the personal comparison, without merging membership, caps or registration across accounts: the highest attainable `ranking_value` for the chosen preference and `ranking_mode`, with the same path, deciding rule, extras and required conditions; `base_net` is the regular base value, not an ordinary-member promotional tier, and is shown with the confirmed `net` only as secondary comparisons, with an ordinary tier side by side only when the service returns one. Switching cash, airline, hotel, travel or both re-ranks from the tool without changing earned units, conditions or fees. An omitted personal preference is left unset so the service uses a fresh authorized app preference or its own default instead of a cash value filled in for you.
@@ -7,6 +14,7 @@
 - Clarified membership-tier handling: an unknown tier shows only a conditional upper bound, and a tier known to be insufficient does not recommend the higher-tier path.
 - Clarified personal data use: assistants read only authorized facts, ask for missing facts, and synchronize or save records only when the person explicitly requests and confirms it through tools that actually support the action. They never enroll with a bank or upgrade membership on the person's behalf.
 - Updated the `which-card` and `my-cards` skills for the current `value_preference`, `ranking_mode` and `valuation_tier` schemas, including one-at-a-time condition questions, non-cash third-party valuation notes and one-row-per-product ranking presentation.
+- Kept a confirmed shop's directory default category: once a merchant matches `find_merchant` (for example Meituan or its local Chinese name), the agent must not override its default `kind` unless the person explicitly stated a different category. Answers now lead with one headline figure per card (`ranking_value` under the active `ranking_mode`) and compress confirmed and base figures into one brief parenthetical.
 
 ## 0.0.4
 

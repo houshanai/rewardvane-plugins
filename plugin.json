@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rewardvane",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace where the current connection offers it.",
   "author": {
     "name": "RewardVane",

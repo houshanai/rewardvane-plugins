@@ -57,7 +57,7 @@ Use this line only for a Gemini CLI installation that still serves your account.
 dsh plugin --profile web add github:houshanai/rewardvane-plugins
 ```
 
-DeepSeek Harness gets both servers and all skills. The bundle declares its tested Harness range in `engines.dsh`; do not bypass a compatibility refusal without understanding the risk. The personal server appears in its MCP manager; authorize it explicitly there before any personal tool can connect.
+DeepSeek Harness gets both servers and all skills. The bundle declares its tested Harness range in `engines.dsh`; do not bypass a compatibility refusal without understanding the risk. It also ships a right-sidebar RewardVane starter pane and structured tool-result views (`dsh.client`) that work before sign-in, hold no key and make no network request on their own. The personal server appears in its MCP manager; authorize it explicitly there before any personal tool can connect.
 
 **ChatGPT, the Claude app and other MCP clients**
 
@@ -123,7 +123,7 @@ Gemini CLI can discover OAuth for a remote HTTP MCP server. It needs a local bro
 
 ## Availability
 
-Version 0.0.5 aligns purchase-ranking guidance across hosts: one row per product in the public library and one row per actual held account in the personal comparison, without merging membership, caps or registration across accounts, each with the chosen preference's highest attainable value and required conditions, secondary regular base and confirmed amounts (never treating the base value as an ordinary-member promotional tier), conditional membership bounds, and explicit-consent-only personal record updates. Your host, the connected server, the phone app and your permissions determine which tools and views you can use. Updating this package alone cannot enable account features, expand authorization or change calculation rules. If a tool or input is missing, refresh the host’s tool list and check the connection; the assistant should say which capability is unavailable instead of guessing or widening a query.
+Version 0.0.6 aligns purchase-ranking guidance across hosts: one row per product in the public library and one row per actual held account in the personal comparison, without merging membership, caps or registration across accounts, each with the chosen preference's highest attainable value and required conditions, secondary regular base and confirmed amounts (never treating the base value as an ordinary-member promotional tier), conditional membership bounds, and explicit-consent-only personal record updates. Your host, the connected server, the phone app and your permissions determine which tools and views you can use. Updating this package alone cannot enable account features, expand authorization or change calculation rules. If a tool or input is missing, refresh the host’s tool list and check the connection; the assistant should say which capability is unavailable instead of guessing or widening a query.
 
 ## Updates
 

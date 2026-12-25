@@ -1,6 +1,6 @@
 - insert:
     - id: rewardvane
-      name: "rewardvane-plugins/.dsh-plugin/index.mjs"
+      name: "rewardvane-plugins"
     - id: mcp-server-rewardvane-library
       name: '@deepseek-ai/dsh-mcp-manager/server'
       config:

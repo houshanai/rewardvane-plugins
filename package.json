@@ -1,6 +1,6 @@
 {
   "name": "rewardvane-plugins",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace where the current connection offers it.",
   "private": true,
   "type": "module",
@@ -23,10 +23,17 @@
   "engines": {
     "dsh": ">=0.3.0-rc.3 <0.4.0"
   },
+  "exports": {
+    ".": "./.dsh-plugin/index.mjs",
+    "./client": "./.dsh-plugin/client.cjs"
+  },
   "dsh": {
     "manifestVersion": 1,
     "bundle": {
       "patch": "./.dsh-plugin/cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
     }
   }
 }
