@@ -1,11 +1,12 @@
-/* RewardVane client extension for DeepSeek Harness (0.0.7).
+/* RewardVane client extension for DeepSeek Harness (0.0.8).
  *
- * Zero dependencies, holds no sign-in data and makes zero network calls. This module
- * registers two browser-only contributions:
+ * Zero dependencies, holds no sign-in data and makes zero network calls. This
+ * module registers three browser-only contributions:
  *
- *   - sidebar.right.pane.tab: a right-sidebar starter pane that works before
+ *   - main + sidebar.panellist: a visible RewardVane panel in the left sidebar.
+ *   - sidebar.right.pane.tab: a right-sidebar starter tab that works before
  *     and after sign-in, with quick prompts and explicit connect guidance.
- *   - tool.call.toolview: compact card views for the tool results the host
+ *   - tool.call.toolview: compact views for the structured results the host
  *     has already returned.
  *
  * It never calls an MCP tool, never reads or stores personal data by itself
@@ -15,7 +16,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.0.7';
+  const VERSION = '0.0.8';
   const PACKAGE_ID = 'rewardvane-plugins';
   const SLUG = 'rewardvane';
   const PUBLIC_WIRE_PREFIX = 'mcp__rewardvane-library__';
@@ -67,33 +68,49 @@
       prompt: 'Show my RewardVane workspace',
     },
   ];
+  const CONNECT_STEPS = [
+    'Open Plugins and find RewardVane under the MCP manager.',
+    'Choose rewardvane and complete its explicit OAuth sign-in.',
+    'Allow the exact connection in the RewardVane app on your phone.',
+  ];
 
   const STYLE = [
-    '.rv-client{--rv-fg:#171817;--rv-muted:#5b5e58;--rv-line:#17181722;--rv-surface:#f1eee7;--rv-soft:#fff7f1;--rv-tone:#a93800;--rv-brand:#ff6b2c;--rv-ok:#12703a;--rv-warn:#8a5200;--rv-warn-soft:#fbf1dd;--rv-on:#fff;font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans",sans-serif;color:var(--rv-fg);box-sizing:border-box}',
+    '.rv-client{--rv-fg:#171817;--rv-muted:#555951;--rv-line:#17181722;--rv-surface:#f1eee7;--rv-soft:#fff7f1;--rv-tone:#a93800;--rv-brand:#ff6b2c;--rv-ok:#0f6533;--rv-warn:#7a4800;--rv-warn-soft:#fbf1dd;--rv-on:#fff;font:13.5px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans",sans-serif;color:var(--rv-fg);box-sizing:border-box}',
     '.rv-client *{box-sizing:border-box}',
-    '@media(prefers-color-scheme:dark){.rv-client{--rv-fg:#f6f3ed;--rv-muted:#c3c4be;--rv-line:#f6f3ed2e;--rv-surface:#f6f3ed14;--rv-soft:#41342c;--rv-tone:#ffb588;--rv-ok:#7fdc9f;--rv-warn:#ffc864;--rv-warn-soft:#3a3022;--rv-on:#171817}}',
-    ':root[data-theme=dark] .rv-client{--rv-fg:#f6f3ed;--rv-muted:#c3c4be;--rv-line:#f6f3ed2e;--rv-surface:#f6f3ed14;--rv-soft:#41342c;--rv-tone:#ffb588;--rv-ok:#7fdc9f;--rv-warn:#ffc864;--rv-warn-soft:#3a3022;--rv-on:#171817}',
-    '.rv-pane{display:flex;flex-direction:column;gap:14px;padding:16px;min-width:0}',
-    '.rv-head{display:flex;align-items:center;gap:10px}',
+    '@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rv-client{--rv-fg:#f6f3ed;--rv-muted:#cdcec8;--rv-line:#f6f3ed2e;--rv-surface:#f6f3ed14;--rv-soft:#41342c;--rv-tone:#ffb588;--rv-ok:#86e2a5;--rv-warn:#ffd078;--rv-warn-soft:#3a3022;--rv-on:#171817}}',
+    ':root[data-theme=dark] .rv-client{--rv-fg:#f6f3ed;--rv-muted:#cdcec8;--rv-line:#f6f3ed2e;--rv-surface:#f6f3ed14;--rv-soft:#41342c;--rv-tone:#ffb588;--rv-ok:#86e2a5;--rv-warn:#ffd078;--rv-warn-soft:#3a3022;--rv-on:#171817}',
+    '.rv-pane{display:flex;flex-direction:column;gap:12px;padding:16px;min-width:0}',
+    '.rv-main{width:100%;height:100%;overflow:auto;display:flex;justify-content:center;padding:24px 20px}',
+    '.rv-main-inner{width:100%;max-width:720px}',
+    '.rv-head{display:flex;align-items:center;gap:10px;padding-bottom:2px}',
     '.rv-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fff;color:var(--rv-brand);border:1px solid var(--rv-line)}',
     '.rv-glyph{display:block;flex:none}',
     '.rv-title{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0}',
     '.rv-sub{margin:2px 0 0;color:var(--rv-muted);font-size:12px}',
+    '.rv-head-copy{min-width:0;flex:1}',
     '.rv-card{border:1px solid var(--rv-line);border-radius:14px;padding:12px;background:transparent}',
     '.rv-card.tint{background:var(--rv-soft);border-color:transparent}',
-    '.rv-card h3{font-size:13px;font-weight:700;margin:0 0 6px}',
+    '.rv-card h3{font-size:13px;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
     '.rv-card p{margin:0;color:var(--rv-muted);font-size:12.5px}',
     '.rv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
-    '.rv-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rv-line);border-radius:999px;padding:3px 9px;font-size:12px;line-height:1.45;background:transparent;color:inherit}',
+    '.rv-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rv-line);border-radius:999px;padding:2px 8px;font-size:11.5px;line-height:1.45;background:transparent;color:inherit}',
     '.rv-chip.ok{color:var(--rv-ok)}',
     '.rv-chip.warn{background:var(--rv-warn-soft);border-color:transparent;color:var(--rv-warn)}',
     '.rv-chip.brand{border-color:var(--rv-brand);color:var(--rv-tone);font-weight:650}',
-    '.rv-btn{font:inherit;font-size:12.5px;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left;border:1px solid var(--rv-line);border-radius:10px;padding:8px 10px;background:transparent;min-height:36px}',
+    '.rv-btn{font:inherit;font-size:12.5px;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-align:left;border:1px solid var(--rv-line);border-radius:10px;padding:7px 10px;background:transparent;min-height:36px}',
     '.rv-btn:hover{background:var(--rv-surface)}',
-    '.rv-btn:focus-visible{outline:2px solid var(--rv-brand);outline-offset:2px}',
+    '.rv-btn:focus-visible,details.rv-details summary:focus-visible{outline:2px solid var(--rv-brand);outline-offset:2px}',
     '.rv-btn.primary{background:var(--rv-fg);color:var(--rv-on);border-color:var(--rv-fg)}',
     '.rv-prompt{width:100%;justify-content:space-between}',
-    '.rv-status{font-size:12px;color:var(--rv-muted);min-height:18px;margin:0}',
+    '.rv-status{font-size:12px;color:var(--rv-muted);min-height:16px;margin:4px 0 0}',
+    '.rv-prompt-grid{display:grid;gap:6px}',
+    '.rv-starter{border:1px solid var(--rv-line);border-radius:12px;padding:10px;display:grid;gap:4px}',
+    '.rv-starter h4{margin:0;font-size:12.5px;font-weight:700}',
+    '.rv-starter p{margin:0;color:var(--rv-muted);font-size:12px}',
+    '.rv-starter-actions{display:flex;margin-top:2px}',
+    '.rv-steps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}',
+    '.rv-steps li{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--rv-muted)}',
+    '.rv-step-num{width:18px;height:18px;border-radius:999px;display:grid;place-items:center;flex:none;background:var(--rv-surface);color:var(--rv-fg);font-size:11px;font-weight:700;margin-top:1px}',
     '.rv-tool{display:flex;flex-direction:column;gap:10px;padding:12px;min-width:0}',
     '.rv-tool-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}',
     '.rv-tool-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}',
@@ -129,9 +146,9 @@
     '.rv-list li strong{font-weight:650}',
     'details.rv-details{margin:0}',
     'details.rv-details summary{cursor:pointer;font-size:12px;color:var(--rv-muted);min-height:30px;display:flex;align-items:center;gap:5px}',
-    'details.rv-details summary:focus-visible{outline:2px solid var(--rv-brand);outline-offset:2px}',
     '.rv-json{margin:6px 0 0;padding:8px;border-radius:10px;background:var(--rv-surface);font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap;max-height:240px;overflow:auto}',
-    '@media (prefers-reduced-motion:reduce){.rv-client *{transition:none!important;animation:none!important}}',
+    '@media(pointer:coarse){.rv-btn,details.rv-details summary{min-height:44px}}',
+    '@media(prefers-reduced-motion:reduce){.rv-client *{transition:none!important;animation:none!important}}',
   ].join('');
 
   function objectOf(value) {
@@ -152,6 +169,20 @@
     if (Array.isArray(value))
       return value.map(textOf).filter(Boolean).join(', ');
     return '';
+  }
+
+  function errorOf(value) {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'string') return value.trim();
+    if (typeof value === 'number' || typeof value === 'boolean')
+      return String(value);
+    const record = objectOf(value);
+    return partsOf([
+      textOf(record.reason),
+      textOf(record.message),
+      textOf(record.code),
+      textOf(record.name),
+    ]);
   }
 
   function moneyOf(value, fallbackCurrency) {
@@ -178,7 +209,7 @@
     return typeof value === 'string' ? value.slice(0, 10) : '';
   }
 
-  function joinParts(parts) {
+  function partsOf(parts) {
     return parts
       .map(textOf)
       .filter((part) => part !== '')
@@ -192,6 +223,30 @@
     style.id = 'rv-dsh-client-style';
     style.textContent = STYLE;
     document.head.appendChild(style);
+  }
+
+  function copyPrompt(prompt, status) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      try {
+        const pending = navigator.clipboard.writeText(prompt);
+        if (pending && typeof pending.then === 'function') {
+          pending.then(
+            () => {
+              if (status) status.textContent = 'Copied: ' + prompt;
+            },
+            () => {
+              if (status) status.textContent = prompt;
+            }
+          );
+        } else if (status) {
+          status.textContent = 'Copied: ' + prompt;
+        }
+        return;
+      } catch (_error) {
+        // Fall through to showing the prompt for manual copy.
+      }
+    }
+    if (status) status.textContent = prompt;
   }
 
   function createPlugin(loaderRequire) {
@@ -208,6 +263,7 @@
         React = null;
       }
     }
+
     function h(tag, props, ...children) {
       if (React && typeof React.createElement === 'function') {
         const reactProps = {};
@@ -221,7 +277,7 @@
         );
       }
       return {
-        tag: tag,
+        tag,
         props: props || {},
         children: children.filter(
           (child) => child !== null && child !== undefined && child !== false
@@ -309,64 +365,46 @@
       return h('p', { className: 'rv-alert', role: 'status' }, label);
     }
 
-    function copyPrompt(prompt, status) {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        try {
-          const pending = navigator.clipboard.writeText(prompt);
-          if (pending && typeof pending.then === 'function') {
-            pending.then(
-              () => {
-                if (status) status.textContent = 'Copied: ' + prompt;
-              },
-              () => {
-                if (status) status.textContent = prompt;
-              }
-            );
-          } else if (status) {
-            status.textContent = 'Copied: ' + prompt;
-          }
-          return;
-        } catch (_error) {
-          // Fall through to the plain visible prompt.
-        }
-      }
-      if (status) status.textContent = prompt;
+    function section(title, ...children) {
+      return h(
+        'div',
+        { className: 'rv-section' },
+        h('h4', null, title),
+        ...children
+      );
     }
 
     function SidebarPane(props) {
       const source = objectOf(props);
       const statusId = 'rv-status-' + SLUG;
-      function starterButton(item, index) {
-        return h(
+      const connected = source.connected === true;
+      const note = connected
+        ? 'Your RewardVane connection is ready. Ask about your shared cards or the public library.'
+        : 'The public card library is ready now with no sign-in. For your own cards, connect RewardVane in Plugins.';
+      function choosePrompt(prompt, event) {
+        const status =
+          typeof document !== 'undefined'
+            ? document.getElementById(statusId)
+            : null;
+        if (typeof source.onPrompt === 'function') source.onPrompt(prompt);
+        else copyPrompt(prompt, status);
+        if (event?.currentTarget) {
+          event.currentTarget.setAttribute('aria-pressed', 'true');
+        }
+      }
+      const promptButton = (prompt, key, tone) =>
+        h(
           'button',
           {
             type: 'button',
-            key: 'starter-' + index,
+            key,
             className: 'rv-btn rv-prompt',
-            'data-prompt': item.prompt,
-            onClick: (event) => {
-              const status =
-                typeof document !== 'undefined'
-                  ? document.getElementById(statusId)
-                  : null;
-              if (typeof source.onPrompt === 'function') {
-                source.onPrompt(item.prompt);
-              } else {
-                copyPrompt(item.prompt, status);
-              }
-              if (event?.currentTarget) {
-                event.currentTarget.setAttribute('aria-pressed', 'true');
-              }
-            },
+            'data-prompt': prompt,
+            onClick: (event) => choosePrompt(prompt, event),
           },
-          h('span', null, item.title),
-          chip('Ask', 'brand')
+          h('span', null, prompt),
+          chip(tone, tone === 'Ask' ? 'brand' : undefined)
         );
-      }
-      const note =
-        source.connected === true
-          ? 'Your RewardVane connection is ready. Ask about your shared cards or the public library.'
-          : 'The public card library is ready now with no sign-in. For your own cards, connect RewardVane in Plugins.';
       return h(
         'div',
         { className: 'rv-client rv-pane', 'data-plugin': SLUG },
@@ -380,25 +418,36 @@
           ),
           h(
             'div',
-            null,
+            { className: 'rv-head-copy' },
             h('h3', { className: 'rv-title' }, 'RewardVane'),
             h(
               'p',
               { className: 'rv-sub' },
               'Credit card library and shared wallet'
             )
-          )
+          ),
+          chip('v' + VERSION)
         ),
         h(
           'div',
           { className: 'rv-card tint' },
-          h('h3', null, 'Ready in this chat'),
+          h(
+            'h3',
+            null,
+            connected ? 'Connection ready' : 'Start in this chat',
+            chip(
+              connected ? 'Personal: connected' : 'Personal: needs OAuth',
+              connected ? 'ok' : undefined
+            )
+          ),
           h('p', null, note),
           h(
             'div',
             { className: 'rv-chips' },
             chip('Public library: no sign-in', 'ok'),
-            chip('Personal data: needs OAuth')
+            connected
+              ? chip('Personal: connected', 'ok')
+              : chip('Phone approval required')
           )
         ),
         h(
@@ -407,30 +456,9 @@
           h('h3', null, 'Quick prompts'),
           h(
             'div',
-            { className: 'rv-chips', style: { display: 'grid' } },
+            { className: 'rv-prompt-grid' },
             QUICK_PROMPTS.map((prompt, index) =>
-              h(
-                'button',
-                {
-                  type: 'button',
-                  key: 'quick-' + index,
-                  className: 'rv-btn rv-prompt',
-                  'data-prompt': prompt,
-                  onClick: () => {
-                    const status =
-                      typeof document !== 'undefined'
-                        ? document.getElementById(statusId)
-                        : null;
-                    if (typeof source.onPrompt === 'function') {
-                      source.onPrompt(prompt);
-                    } else {
-                      copyPrompt(prompt, status);
-                    }
-                  },
-                },
-                h('span', null, prompt),
-                chip('Copy')
-              )
+              promptButton(prompt, 'quick-' + index, 'Copy')
             )
           ),
           h('p', { id: statusId, className: 'rv-status', role: 'status' }, '')
@@ -441,14 +469,18 @@
           h('h3', null, 'Starter actions'),
           h(
             'div',
-            { className: 'rv-chips', style: { display: 'grid' } },
+            { className: 'rv-prompt-grid' },
             STARTERS.map((item, index) =>
               h(
                 'div',
-                { key: 'card-' + index, className: 'rv-card' },
-                h('h3', null, item.title),
+                { key: 'starter-' + index, className: 'rv-starter' },
+                h('h4', null, item.title),
                 h('p', null, item.detail),
-                h('div', { className: 'rv-chips' }, starterButton(item, index))
+                h(
+                  'div',
+                  { className: 'rv-starter-actions' },
+                  promptButton(item.prompt, 'starter-btn-' + index, 'Copy')
+                )
               )
             )
           )
@@ -460,7 +492,19 @@
           h(
             'p',
             null,
-            'Open Plugins in DeepSeek Harness, find RewardVane under the MCP manager and approve the personal connector through OAuth. This pane never asks you to paste a code, starts a sign-in flow or reads personal data on its own.'
+            'Personal tools appear only after explicit OAuth in DeepSeek Harness and approval on your phone. This pane never asks you to paste a code, starts a sign-in flow or reads personal data on its own.'
+          ),
+          h(
+            'ol',
+            { className: 'rv-steps' },
+            CONNECT_STEPS.map((step, index) =>
+              h(
+                'li',
+                { key: 'step-' + index },
+                h('span', { className: 'rv-step-num' }, String(index + 1)),
+                h('span', null, step)
+              )
+            )
           ),
           h(
             'div',
@@ -521,9 +565,7 @@
           }
         }
       }
-      const keys = Object.keys(record);
-      if (!keys.length) return null;
-      return record;
+      return Object.keys(record).length ? record : null;
     }
 
     function resultData(props) {
@@ -547,8 +589,7 @@
     }
 
     function textBlocksOf(value) {
-      const record = objectOf(value);
-      return listOf(record.content)
+      return listOf(objectOf(value).content)
         .map((block) => objectOf(block))
         .filter(
           (block) => block.type === 'text' && typeof block.text === 'string'
@@ -569,12 +610,8 @@
       );
     }
 
-    function normalizeToolName(name) {
-      return textOf(name).replace(WIRE_PREFIX, '');
-    }
-
     function toolNameOf(props) {
-      return normalizeToolName(rawToolNameOf(props));
+      return textOf(rawToolNameOf(props)).replace(WIRE_PREFIX, '');
     }
 
     function titleOfTool(toolName) {
@@ -611,7 +648,7 @@
 
     function decisionText(rule) {
       const value = objectOf(rule);
-      return joinParts([
+      return partsOf([
         textOf(value.applies_to),
         rateOf(value.rate),
         value.place && value.place !== 'any' ? textOf(value.place) : '',
@@ -628,7 +665,7 @@
         data.conditions_unconfirmed === true ||
         Number(data.evidence_excluded) > 0;
       const children = [];
-      const sub = joinParts([
+      const sub = partsOf([
         moneyOf(purchase, currency),
         textOf(purchase.merchant),
         purchase.on ? dayOf(purchase.on) : '',
@@ -652,6 +689,13 @@
           )
         );
         return children;
+      }
+      if (data.unique_leader !== true) {
+        children.push(
+          alertLine(
+            'No single leader is confirmed. Compare the conditions before picking one.'
+          )
+        );
       }
       let topValue = 0;
       ranked.forEach((item) => {
@@ -694,7 +738,7 @@
             if (points.earned !== undefined || points.unit) {
               details.push(
                 chip(
-                  joinParts([
+                  partsOf([
                     textOf(points.earned) + ' ' + textOf(points.unit),
                     moneyOf(points.worth, currency),
                   ])
@@ -719,7 +763,7 @@
             if (converted.rate) {
               details.push(
                 chip(
-                  joinParts([
+                  partsOf([
                     'Converted ' + textOf(converted.rate),
                     converted.rate_as_of ? dayOf(converted.rate_as_of) : '',
                   ])
@@ -790,7 +834,7 @@
                   h(
                     'span',
                     { className: 'rv-meta' },
-                    joinParts([
+                    partsOf([
                       textOf(card.bank),
                       textOf(data.ranking_mode || 'attainable'),
                     ])
@@ -799,7 +843,7 @@
                 h(
                   'div',
                   { className: 'rv-row-value' },
-                  h('span', { className: 'rv-meta' }, 'Estimated net'),
+                  h('span', { className: 'rv-meta' }, 'Ranking value'),
                   h(
                     'strong',
                     { className: 'rv-amount' },
@@ -914,14 +958,12 @@
         h(
           'p',
           { className: 'rv-meta' },
-          joinParts([textOf(item.bank), textOf(item.reward)])
+          partsOf([textOf(item.bank), textOf(item.reward)])
         ),
         facts,
         earn.length
-          ? h(
-              'div',
-              { className: 'rv-section' },
-              h('h4', null, 'Earning'),
+          ? section(
+              'Earning',
               h(
                 'ul',
                 { className: 'rv-list' },
@@ -934,7 +976,7 @@
                       h(
                         'span',
                         null,
-                        joinParts([line.scope, line.place, line.channel])
+                        partsOf([line.scope, line.place, line.channel])
                       ),
                       h(
                         'strong',
@@ -947,10 +989,8 @@
             )
           : null,
         perks.length
-          ? h(
-              'div',
-              { className: 'rv-section' },
-              h('h4', null, 'Perks'),
+          ? section(
+              'Perks',
               h(
                 'ul',
                 { className: 'rv-list' },
@@ -979,10 +1019,8 @@
             )
           : null,
         offers.length
-          ? h(
-              'div',
-              { className: 'rv-section' },
-              h('h4', null, 'Offers'),
+          ? section(
+              'Offers',
               h(
                 'ul',
                 { className: 'rv-list' },
@@ -1012,7 +1050,7 @@
       );
     }
 
-    function renderCardsBody(data, _toolName) {
+    function renderCardsBody(data) {
       if (Array.isArray(data.cards)) {
         const cards = data.cards;
         if (!cards.length) return [emptyLine('No cards in this comparison.')];
@@ -1026,9 +1064,7 @@
           ),
         ];
       }
-      if (objectOf(data.card).name) {
-        return [renderCardSheet(data.card)];
-      }
+      if (objectOf(data.card).name) return [renderCardSheet(data.card)];
       return [renderCardSheet(data)];
     }
 
@@ -1042,7 +1078,7 @@
           h(
             'p',
             { className: 'rv-meta' },
-            joinParts([
+            partsOf([
               'Updated ' + dayOf(data.as_of),
               data.stale === true ? 'stale' : '',
               typeof quota.available_after_answer === 'number'
@@ -1059,14 +1095,13 @@
           )
         );
       }
+      if (focus && focus !== 'all') output.push(chip('Focus: ' + focus));
       const today = objectOf(data.today);
       if (focus !== 'wallet' && focus !== 'travel') {
         const actions = listOf(today.actions);
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Today'),
+          section(
+            'Today',
             actions.length
               ? h(
                   'ul',
@@ -1098,10 +1133,8 @@
         const accounts = listOf(wallet.accounts);
         const cards = listOf(wallet.cards);
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Wallet'),
+          section(
+            'Wallet',
             accounts.length
               ? h(
                   'ul',
@@ -1113,7 +1146,7 @@
                         'li',
                         { key: 'acct-' + index },
                         h('strong', null, textOf(account.name)),
-                        joinParts([
+                        partsOf([
                           textOf(account.issuer),
                           textOf(account.market),
                           textOf(account.currency),
@@ -1138,7 +1171,7 @@
                         'li',
                         { key: 'wcard-' + index },
                         h('strong', null, textOf(card.name)),
-                        joinParts([
+                        partsOf([
                           card.network,
                           card.kind,
                           card.market,
@@ -1158,10 +1191,8 @@
       ) {
         const benefits = listOf(data.benefits);
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Benefits'),
+          section(
+            'Benefits',
             benefits.length
               ? h(
                   'ul',
@@ -1198,10 +1229,8 @@
       ) {
         const offers = listOf(data.offers);
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Offers'),
+          section(
+            'Offers',
             offers.length
               ? h(
                   'ul',
@@ -1245,10 +1274,8 @@
             return;
           if (!Array.isArray(calendar[key]) && !list.length) return;
           output.push(
-            h(
-              'div',
-              { key: key, className: 'rv-section' },
-              h('h4', null, group[1]),
+            section(
+              group[1],
               list.length
                 ? h(
                     'ul',
@@ -1260,7 +1287,7 @@
                           'li',
                           { key: key + '-' + index },
                           h('strong', null, textOf(item[group[2]])),
-                          joinParts([
+                          partsOf([
                             item.date ? dayOf(item.date) : '',
                             item.next_charge_on
                               ? dayOf(item.next_charge_on)
@@ -1281,10 +1308,8 @@
       const comparison = objectOf(data.comparison);
       if (Array.isArray(comparison.ranked) && comparison.ranked.length) {
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Purchase comparison'),
+          section(
+            'Purchase comparison',
             h(
               'ul',
               { className: 'rv-list' },
@@ -1358,7 +1383,7 @@
             h(
               'p',
               { className: 'rv-meta' },
-              joinParts([
+              partsOf([
                 Number(left.uses) > 0 ? String(left.uses) + ' uses' : '',
                 Number(left.nights) > 0 ? String(left.nights) + ' nights' : '',
               ])
@@ -1402,10 +1427,8 @@
       const next = listOf(deadlines.next);
       if (next.length) {
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Coming up'),
+          section(
+            'Coming up',
             h(
               'ul',
               { className: 'rv-list' },
@@ -1416,7 +1439,7 @@
                     'li',
                     { key: 'next-' + index },
                     h('strong', null, textOf(item.subject)),
-                    joinParts([
+                    partsOf([
                       item.card_name ? textOf(item.card_name) : '',
                       dayOf(item.date),
                     ])
@@ -1455,7 +1478,7 @@
         h(
           'p',
           { className: 'rv-meta' },
-          joinParts([
+          partsOf([
             textOf(data.task || 'task'),
             textOf(data.status || 'needs_input'),
           ])
@@ -1489,10 +1512,8 @@
       );
       if (factEntries.length) {
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Confirmed'),
+          section(
+            'Confirmed',
             h(
               'dl',
               { className: 'rv-facts' },
@@ -1509,10 +1530,8 @@
       }
       if (missing.length) {
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Still needed'),
+          section(
+            'Still needed',
             h(
               'div',
               { className: 'rv-chips' },
@@ -1525,10 +1544,8 @@
       }
       if (calls.length) {
         output.push(
-          h(
-            'div',
-            { className: 'rv-section' },
-            h('h4', null, 'Next step'),
+          section(
+            'Next step',
             h(
               'ul',
               { className: 'rv-list' },
@@ -1551,13 +1568,19 @@
     }
 
     function renderGenericBody(data) {
-      const entries = Object.keys(data).slice(0, 20);
+      const entries = Object.keys(data).filter((key) => {
+        const value = data[key];
+        if (value === null || value === undefined || value === '') return false;
+        if (Array.isArray(value)) return value.length > 0;
+        if (typeof value === 'object') return Object.keys(value).length > 0;
+        return true;
+      });
       if (!entries.length) return [emptyLine('No details are in this answer.')];
       return [
         h(
           'dl',
           { className: 'rv-facts' },
-          entries.map((key) => {
+          entries.slice(0, 20).map((key) => {
             const value = data[key];
             const shown =
               value !== null && typeof value === 'object'
@@ -1588,13 +1611,7 @@
         source.isError === true ||
         result.isError === true ||
         output.isError === true;
-      const errorText =
-        textOf(block.error) ||
-        textOf(source.error) ||
-        textOf(result.error) ||
-        textOf(output.error) ||
-        (failed ? 'The tool returned an error.' : '');
-      const rawText = joinParts([
+      const rawText = partsOf([
         source.text,
         block.text,
         ...textBlocksOf(source),
@@ -1602,6 +1619,17 @@
         ...textBlocksOf(result),
         ...textBlocksOf(output),
       ]);
+      let errorText = partsOf([
+        errorOf(block.error),
+        errorOf(source.error),
+        errorOf(result.error),
+        errorOf(output.error),
+      ]);
+      if (!errorText && failed) {
+        errorText = rawText
+          ? 'The tool returned an error: ' + rawText.slice(0, 240)
+          : 'The tool returned an error.';
+      }
       let body = [];
       if (phase === 'preparing' || phase === 'start') {
         body.push(
@@ -1627,7 +1655,7 @@
       ) {
         body = renderRankingBody(data);
       } else if (toolName === 'get_card' || toolName === 'compare_cards') {
-        body = renderCardsBody(data, toolName);
+        body = renderCardsBody(data);
       } else if (toolName === 'get_workspace') {
         body = renderWorkspaceBody(data);
       } else if (toolName === 'get_overview') {
@@ -1655,6 +1683,31 @@
           chip('RewardVane')
         ),
         body
+      );
+    }
+
+    function SidebarPanelIcon(props) {
+      const source = objectOf(props || {});
+      return RewardVaneGlyph({
+        size:
+          typeof source.size === 'number' &&
+          source.size >= 16 &&
+          source.size <= 20
+            ? source.size
+            : 18,
+        className: source.className,
+      });
+    }
+
+    function SidebarTabTitle() {
+      return 'RewardVane';
+    }
+
+    function MainPanel(props) {
+      return h(
+        'div',
+        { className: 'rv-client rv-main', 'data-panel': SLUG },
+        h('div', { className: 'rv-main-inner' }, SidebarPane(props))
       );
     }
 
@@ -1694,7 +1747,6 @@
           disposers.push(safe);
           return safe;
         } catch (_error) {
-          // A host without a tab registry keeps its own tabs.
           return undefined;
         }
       }
@@ -1711,30 +1763,29 @@
           if (typeof dispose === 'function')
             disposers.push(once(() => dispose()));
         } catch (_error) {
-          // A host without this slot simply keeps its own renderer.
+          // A host without this slot keeps its own renderer.
         }
       }
       const hasSlots = ctx?.slots && typeof ctx.slots.register === 'function';
       if (hasSlots) {
         injectStyles();
+        put({ name: 'main', key: SLUG }, MainPanel);
         put(
           {
-            name: 'sidebar.right.pane.tab',
-            key: PACKAGE_ID,
-            order: 60,
+            name: 'sidebar.panellist',
+            id: SLUG,
+            order: 50,
             label: () => 'RewardVane',
           },
-          SidebarPane
+          SidebarPanelIcon
+        );
+        put({ name: 'sidebar.right.pane.tab', key: PACKAGE_ID }, SidebarPane);
+        put(
+          { name: 'sidebar.right.pane.tab.title', key: PACKAGE_ID },
+          SidebarTabTitle
         );
         WIRE_TOOL_NAMES.forEach((toolName) => {
-          put(
-            {
-              name: 'tool.call.toolview',
-              key: toolName,
-              order: 100,
-            },
-            ToolView
-          );
+          put({ name: 'tool.call.toolview', key: toolName }, ToolView);
         });
       }
       if (ctx && typeof ctx.inject === 'function') {
@@ -1785,13 +1836,16 @@
     return {
       name: PACKAGE_ID,
       inject: ['slots'],
-      apply: apply,
-      SidebarPane: SidebarPane,
-      ToolView: ToolView,
-      RewardVaneGlyph: RewardVaneGlyph,
-      TOOL_NAMES: TOOL_NAMES,
-      WIRE_TOOL_NAMES: WIRE_TOOL_NAMES,
-      tabDefinition: tabDefinition,
+      apply,
+      MainPanel,
+      SidebarPanelIcon,
+      SidebarPane,
+      SidebarTabTitle,
+      ToolView,
+      RewardVaneGlyph,
+      TOOL_NAMES,
+      WIRE_TOOL_NAMES,
+      tabDefinition,
     };
   }
 

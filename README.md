@@ -9,67 +9,65 @@ Every figure comes from the RewardVane card library with the page it was taken f
 | | What it is | Sign-in |
 |---|---|---|
 | `rewardvane-library` | The card library: cards, fees, perks, offers, rotating categories, points programmes, travel SIMs, cashback rates and which card pays most. `https://rewardvane.com/api/public/mcp` | None |
-| `rewardvane` | Your shared cards, benefits, offers and dates. Additional account views and purchase comparisons depend on available tools. `https://rewardvane.com/api/connector/mcp` | Your RewardVane account, then allow it in the app |
+| `rewardvane` | Your shared cards, accounts, benefits, offers, deadlines, subscriptions and trips, and personal purchase comparisons where supported. `https://rewardvane.com/api/connector/mcp` | Your RewardVane account, then allow the connection in the app on your phone |
 | Skills | `get-started`, `card-library`, `which-card`, `my-cards`: which tool answers which question | — |
 
-When supported, the assistant can show a card or a ranking beside the answer. In Claude Code with mod support, run `/rewardvane-workspace` to request one personal reading. This requires the server’s `get_workspace` tool. Switching tabs uses the same reading.
+When a host supports apps, the assistant can show a card or a ranking beside the answer. In Claude Code with mod support, run `/rewardvane-workspace` to request one personal reading; this requires the server's `get_workspace` tool, and switching tabs uses the same reading.
 
 ## Install
 
-Choose the host that matches your account. For Google's terminal agents, use Antigravity for a free, Google AI Pro or Google AI Ultra account; Gemini CLI is now intended for organizations on Gemini Code Assist Standard or Enterprise, or legacy paid API and Vertex authentication.
+Choose the host that matches your account. For Google's terminal agents, use Antigravity for a free, Google AI Pro or Google AI Ultra account; Gemini CLI also loads this repository as an extension where it still serves your account. The download page has step-by-step copy buttons and manual files: https://rewardvane.com/download/plugins
 
-**Claude Code**
+### Claude Code
 
-```
+```sh
 claude plugin install rewardvane --marketplace houshanai/rewardvane-plugins
 ```
 
-Inside an existing session, `/plugin marketplace add houshanai/rewardvane-plugins` then `/plugin install rewardvane@rewardvane` does the same in two steps.
+Inside an existing session, `/plugin marketplace add houshanai/rewardvane-plugins` then `/plugin install rewardvane@rewardvane` does the same in two steps. The hosted marketplace at `https://rewardvane.com/downloads/plugins/marketplace.json` installs the downloadable package by its address and SHA-256.
 
-**Codex**
+### Codex
 
-```
+```sh
 codex plugin marketplace add houshanai/rewardvane-plugins
 codex plugin add rewardvane@rewardvane
 ```
 
-You can also open `/plugins` and install RewardVane there.
+You can also open `/plugins` and install RewardVane there. The repository's `.agents/plugins/marketplace.json` points at this folder, and `.codex-plugin/plugin.json` carries the plugin listing.
 
-**Google Antigravity**
+### Google Antigravity
 
-```
+```sh
 agy plugin install https://github.com/houshanai/rewardvane-plugins
 ```
 
-This uses the portable Agent Plugins manifest in this repository. Check what the host discovered with `agy plugin list --json`. The personal server's OAuth flow still depends on the host and the RewardVane server completing their respective authorization steps; do not treat installation as proof that personal access is authorized.
+This uses the portable Agent Plugins manifest (`plugin.json` and `mcp.json`) in this repository. Check what the host discovered with `agy plugin list --json`. To install a local folder instead, unzip the universal package into `rewardvane/`, then run `agy plugin validate ./rewardvane` and `agy plugin install ./rewardvane`. Installation does not authorize personal data; the personal server's OAuth flow still depends on the host and the RewardVane server completing their respective authorization steps.
 
-**Gemini CLI**
+### Gemini CLI
 
-```
+```sh
 gemini extensions install https://github.com/houshanai/rewardvane-plugins
 ```
 
-Use this line only for a Gemini CLI installation that still serves your account. Gemini CLI enforces trust in the workspace or local source before extension management; install from a workspace you trust and review its extension consent prompt. Antigravity can import an existing Gemini extension with `agy plugin import gemini`, but installing this repository directly is the cleaner path.
+Use this line only for a Gemini CLI installation that still serves your account. Gemini CLI enforces trust in the workspace or local source before extension management; install from a workspace you trust and review its extension consent prompt. For a local install, unzip the universal package into `rewardvane/` and run `gemini extensions install ./rewardvane`.
 
-**DeepSeek Harness**
+### DeepSeek Harness
 
-```
+```sh
 dsh plugin --profile web add github:houshanai/rewardvane-plugins
 ```
 
-DeepSeek Harness gets both servers and all skills. The bundle declares its tested Harness range in `engines.dsh`; do not bypass a compatibility refusal without understanding the risk. It also ships a right-sidebar RewardVane starter pane and structured tool-result views (`dsh.client`) that work before sign-in, hold no key and make no network request on their own. The personal server appears in its MCP manager; authorize it explicitly there before any personal tool can connect.
+DeepSeek Harness gets both servers, all four skills, a right-sidebar RewardVane guide tab and structured tool-result views (`dsh.client`) that work before sign-in, hold no key and make no network request on their own. The bundle declares its tested Harness range in `engines.dsh`; do not bypass a compatibility refusal without understanding the risk. The personal server appears in its MCP manager; authorize it explicitly there before any personal tool can connect. To install the website bundle instead, download `rewardvane-dsh-<version>.tgz` from `https://rewardvane.com/download/plugins` and pass that file to `dsh plugin --profile web add`.
 
-**ChatGPT, the Claude app and other MCP clients**
+### ChatGPT, the Claude app and other MCP clients
 
-Where the client offers a custom MCP server or connector, add `https://rewardvane.com/api/public/mcp` (no sign-in). Add `https://rewardvane.com/api/connector/mcp` the same way for your own cards; it asks you to sign in and then requires approval in the phone app. In the Gemini app, use only the public library. For Gemini CLI sign-in, see below.
-
-Step-by-step for each assistant, with copy buttons: https://rewardvane.com/download/plugins
+Where the client offers a custom MCP server or connector, add `https://rewardvane.com/api/public/mcp` (no sign-in). Add `https://rewardvane.com/api/connector/mcp` the same way for your own cards; it asks you to sign in and then requires approval in the phone app. In the Gemini app, use only the public library.
 
 ## Other MCP clients
 
 Use a private conversation for your cards. In a shared, team or multi-user setting, connect only the public card library. Choose what to share when you sign in and confirm on your phone. If a tool is missing, check the connection or open the RewardVane app.
 
-### Google Antigravity
+### Google Antigravity local package
 
 Antigravity CLI 1.5.9 and later reads this package's Agent Plugins 1.0.0 manifest. Unzip the universal package into a `rewardvane` folder, then validate and install that folder:
 
@@ -123,13 +121,19 @@ Gemini CLI can discover OAuth for a remote HTTP MCP server. It needs a local bro
 
 ## Availability
 
-Version 0.0.7 aligns purchase-ranking guidance across hosts: one row per product in the public library and one row per actual held account in the personal comparison, without merging membership, caps or registration across accounts, each with the chosen preference's highest attainable value and required conditions, secondary regular base and confirmed amounts (never treating the base value as an ordinary-member promotional tier), conditional membership bounds, and explicit-consent-only personal record updates. Your host, the connected server, the phone app and your permissions determine which tools and views you can use. Updating this package alone cannot enable account features, expand authorization or change calculation rules. If a tool or input is missing, refresh the host’s tool list and check the connection; the assistant should say which capability is unavailable instead of guessing or widening a query.
+Version 0.0.8 aligns purchase-ranking guidance across hosts: one row per product in the public library and one row per actual held account in the personal comparison, without merging membership, caps or registration across accounts, each with the chosen preference's highest attainable value and required conditions, secondary regular base and confirmed amounts (never treating the base value as an ordinary-member promotional tier), conditional membership bounds, and explicit-consent-only personal record updates. Your host, the connected server, the app on your phone and your permissions determine which tools and views you can use. Updating this package alone cannot enable account features, expand authorization or change calculation rules. If a tool or input is missing, refresh the host's tool list and check the connection; the assistant should say which capability is unavailable instead of guessing or widening a query.
 
 ## Updates
 
-Ask “Check for RewardVane plugin updates”. If the server supports version checks, the assistant can compare this package with its own channel. Otherwise check the installed version in the host against the same source. Website downloads and Git releases can differ. No wallet access is needed. Card data and calculations run on the server. Refresh the host’s tool list when tools change and review any new permissions separately.
+Ask “Check for RewardVane plugin updates”. If the server supports version checks, the assistant can compare this package with its own channel. Otherwise check the installed version in the host against the same source. Website downloads and Git releases can differ. No wallet access is needed. Card data and calculations run on the server. Refresh the host's tool list when tools change and review any new permissions separately.
 
-In Claude Code, enable auto-update in the RewardVane marketplace settings or run `claude plugin update rewardvane@rewardvane`, then run `/reload-plugins` or start a new session. In Codex there is no separate plugin-update subcommand: run `codex plugin marketplace upgrade rewardvane`, then `codex plugin add rewardvane@rewardvane`, and check the installed version in `/plugins`. In Google Antigravity, Marketplace installs in the app are updated by the host; for a GitHub or local install, Antigravity CLI 1.6.0 documents no `agy plugin update`, so check the version with `agy plugin list --json` and reinstall the newer package from the same source. For a Git install in Gemini CLI, opt into `--auto-update` when installing or run `gemini extensions update rewardvane`; for a local Gemini install, refresh the original folder, run the same update command, then restart Gemini CLI. Gemini shows a fresh consent review when MCP entries, context, hooks, skills or files change; do not bypass it without reviewing the source. In DeepSeek Harness, keep the same profile and package source; install the newer artifact or repository revision in that profile and restart when the manager says it is required. The bundle declares the Harness versions it was validated with, and the manager refuses an incompatible target instead of widening permissions.
+Update instructions by host:
+
+- **Claude Code**: enable auto-update in the RewardVane marketplace settings, or run `claude plugin update rewardvane@rewardvane`, then run `/reload-plugins` or start a new session.
+- **Codex**: there is no separate plugin-update subcommand. Run `codex plugin marketplace upgrade rewardvane`, then `codex plugin add rewardvane@rewardvane`, and check the installed version in `/plugins`.
+- **Google Antigravity**: Marketplace installs in the app are updated by the host. For a GitHub or local install, Antigravity CLI 1.6.0 documents no `agy plugin update`; check `agy plugin list --json` and reinstall the newer package from the same source.
+- **Gemini CLI**: for a Git install, opt into `--auto-update` when installing or run `gemini extensions update rewardvane`. For a local install, refresh the original folder, run the same update command, then restart Gemini CLI. Gemini shows a fresh consent review when MCP entries, context, hooks, skills or files change; review the source before continuing.
+- **DeepSeek Harness**: keep the same profile and package source; install the newer artifact or repository revision in that profile and restart when the manager says it is required. The bundle declares the Harness versions it was validated with, and the manager refuses an incompatible target instead of widening permissions.
 
 ## Your data
 
@@ -146,3 +150,5 @@ Questions and problems: https://rewardvane.com/contact. Security reports: see [S
 ## Licence
 
 The manifests and skills in this repository are under the [MIT licence](LICENSE). The RewardVane name and logo are trademarks of their owner and are not covered by it.
+
+Version 0.0.8.

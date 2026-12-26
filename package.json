@@ -1,7 +1,7 @@
 {
   "name": "rewardvane-plugins",
-  "version": "0.0.7",
-  "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace where the current connection offers it.",
+  "version": "0.0.8",
+  "description": "Credit and payment cards with their sources in DeepSeek Harness: the public RewardVane card library, purchase ranking and your authorized wallet workspace.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -37,6 +37,8 @@
     "client": {
       "platform": "web",
       "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-sidebar-right",
         "@deepseek-ai/dsh-client-ui-tool"
       ]

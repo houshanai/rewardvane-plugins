@@ -661,6 +661,11 @@ export function register(on) {
         ...body,
         Text({ children: [' '] }),
         refresh,
+        Text({
+          children: [
+            'Hotkeys 1-7 switch tabs; r refreshes with one new personal reading. Filtering and tab switches stay local to the answer already shown.',
+          ],
+        }),
       ],
     });
   });

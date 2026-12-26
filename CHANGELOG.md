@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.8
+
+- Added a visible DeepSeek Harness left-sidebar entry (`sidebar.panellist`) paired with a full-column RewardVane panel (`main`) so the RewardVane starter pane is immediately accessible from the main navigation rail before and after sign-in, alongside the right-sidebar Guide tab (`sidebar.right.pane.tab` and `sidebar.right.pane.tab.title`).
+- Aligned DeepSeek Harness keyed slot descriptors (`main`, `sidebar.right.pane.tab`, `sidebar.right.pane.tab.title`, `tool.call.toolview`) and `dsh.client.inject` (`@deepseek-ai/dsh-client-ui-layout`, `@deepseek-ai/dsh-client-ui-sidebar`, `@deepseek-ai/dsh-client-ui-sidebar-right`, `@deepseek-ai/dsh-client-ui-tool`) with the DeepSeek Harness `0.3.x` client module contract.
+- Replaced the shared multi-host README inside the DeepSeek Harness bundle (`package/README.md` and `.dsh-plugin/README.md`) with a dedicated DeepSeek Harness–only description and localized `locale/*.json` metadata so other AI host plugins are no longer mixed into the Harness plugin detail page.
+- Added a non-empty `docs/DETAIL.md` under the package for the DeepSeek Harness plugin detail page and pointed every `locale/*.json` `meta.detail` at it, so Harness loads the localized metadata and dedicated Harness-only guide without falling back to a root-level README.
+- Moved to strict per-host documentation: `DSH-README.md`, each `openai` README and every mine/harness-specific manifest stay dedicated to their host, while the universal and GitHub README separate host install and update instructions instead of mixing features.
+- Expanded the browser client views and starter panel (dark/light parity, clearer public versus personal states, step-by-step connect guidance, explicit no-leader/error/partial messages, DeepSeek Harness `ToolResultNode.content` parsing) and added per-host isolation assertions to the unit tests.
+- Aligned manifests with 2026 host contracts: DSH package docs and locale exports, Claude Code support/terms URLs, Codex marketplace policies and OpenAI directory copy.
+
 ## 0.0.7
 
 - Switched every host package to the white-background RewardVane logo (`assets/icon.png`, 512×512 PNG) for DeepSeek Harness, OpenAI/ChatGPT, Codex, Claude Code, Antigravity and Gemini CLI.
