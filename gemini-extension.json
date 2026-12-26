@@ -1,6 +1,6 @@
 {
   "name": "rewardvane",
-  "version": "0.0.8",
+  "version": "0.0.7",
   "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace where the current connection offers it.",
   "mcpServers": {
     "rewardvane-library": {

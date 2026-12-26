@@ -1,6 +1,6 @@
 {
   "name": "rewardvane-plugins",
-  "version": "0.0.8",
+  "version": "0.0.7",
   "description": "Credit and payment cards with their sources in DeepSeek Harness: the public RewardVane card library, purchase ranking and your authorized wallet workspace.",
   "private": true,
   "type": "module",

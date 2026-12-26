@@ -1,6 +1,6 @@
 # RewardVane for DeepSeek Harness
 
-Credit and payment cards with their sources, inside DeepSeek Harness: look up a card in full, compare cards side by side, rank which card pays the most for a purchase, and read your authorized wallet workspace after connecting your RewardVane account.
+Credit and payment cards with their sources, inside DeepSeek Harness: look up a card in full, compare cards side by side, rank which card pays the most for a purchase, and read your authorized account workspace after connecting your RewardVane account.
 
 Every fee, rate, perk and offer comes from the RewardVane card library with the page it was taken from and the day it was checked. Rewards are worked out by fixed, published rules rather than estimated by the assistant.
 
@@ -20,7 +20,7 @@ Every fee, rate, perk and offer comes from the RewardVane card library with the 
 | `rewardvane-library` | Public card library (`https://rewardvane.com/api/public/mcp`): cards, fees, perks, offers, rotating categories, points programmes, travel SIMs, cashback rates and purchase ranking. | None |
 | `rewardvane` | Personal connector (`https://rewardvane.com/api/connector/mcp`): your shared cards, accounts, benefits, offers, deadlines and personal purchase comparisons. | Explicit OAuth in the DeepSeek Harness MCP manager, then confirm in the RewardVane app on your phone |
 | Skills | `get-started`, `card-library`, `which-card`, `my-cards`, bundled with the package and registered in DeepSeek Harness | — |
-| Browser UI (`dsh.client`) | Left-sidebar RewardVane entry, right-sidebar Guide tab and structured tool-result views for rankings, card sheets, overviews, workspaces and task preparation. Holds no key and makes no network request on its own. | Works before and after sign-in |
+| Browser UI (`dsh.client`) | Main workbench with Today, Tools, Offers and Accounts modes, a left-sidebar RewardVane entry, a right-sidebar tab and structured tool-result views for rankings, card sheets, overviews, workspaces and task preparation. Uses DeepSeek Harness navigation when available and holds no key and makes no network request on its own. | Works before and after sign-in |
 | Plugin metadata | Localized `locale/*.json` metadata and this bilingual-friendly guide for the Plugins detail page | — |
 
 ## Connect your own cards
@@ -55,4 +55,4 @@ Check for updates in the same DeepSeek Harness profile and package source. Insta
 
 Privacy policy: `https://rewardvane.com/privacy` · Terms: `https://rewardvane.com/terms` · Support: `https://rewardvane.com/contact`
 
-Version 0.0.8.
+Version 0.0.7.

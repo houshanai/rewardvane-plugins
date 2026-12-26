@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rewardvane",
-  "version": "0.0.8",
+  "version": "0.0.7",
   "description": "Credit and payment cards with their sources: the RewardVane card library, which card pays most for a purchase, and your authorized wallet workspace where the current connection offers it.",
   "author": {
     "name": "RewardVane",
@@ -23,7 +23,7 @@
       "interface": {
         "displayName": "RewardVane",
         "shortDescription": "Sourced card and points facts",
-        "longDescription": "RewardVane answers questions about credit and payment cards from a library that states where each fact came from and when it was last checked. Look up a card in full, compare cards side by side, and see which of the cards you name pays most on a purchase, with the reward worked out by fixed, published rules. Check whether an annual fee is covered by the credits a card lists, find perks and current offers across cards, see rotating bonus categories by quarter, find out when points expire and what they are worth as a reference, and read what cashback portals show for a shop. It also covers travel SIMs and payment-tool support rules, with guides to read further.\n\nThe card library is read-only and needs no account or key. It does not see anyone’s wallet, makes no approval or eligibility predictions, gives no personal financial advice, and states plainly when the library does not have an answer instead of filling the gap. Numbers are published facts with their source and date; sources disagree sometimes, and the library says so.\n\nConnect your RewardVane account to read your shared cards, benefits and dates. Additional workspace views and actual purchase comparisons depend on the current server and phone app. You choose each scope, and you allow the connection in the RewardVane app on your phone.\n\nWhen the server offers a view and your assistant supports apps, you can see a purchase ranking, the card sheet and your workspace or overview beside the answer.",
+        "longDescription": "RewardVane answers questions about credit and payment cards from a library that states where each fact came from and when it was last checked. Look up a card in full, compare cards side by side, check an annual fee against the credits a card lists, find perks and current offers, see rotating bonus categories and activation deadlines, read points expiry rules and published reference values, and see which card pays most for a purchase under fixed, published rules. It also covers travel SIMs, cashback portals and payment-tool support.\n\nThe card library is read-only and needs no account or key. It does not see anyone’s wallet, makes no approval or eligibility predictions, gives no personal financial advice, and says plainly when the library has no answer instead of filling the gap. Figures carry their source and check date; sources sometimes disagree, and the library says so.\n\nConnect your RewardVane account to read your shared cards, benefits, offers, deadlines and trips, and compare purchases against your own cards where the current server and phone app support it. You choose each scope, and you allow the connection in the RewardVane app on your phone.\n\nIn assistants that show apps, the purchase ranking, card sheet and your workspace or overview appear beside the answer: expand a card, open its page or ask a follow-up with a tap.",
         "developerName": "RewardVane",
         "category": "Finance",
         "capabilities": [
@@ -35,8 +35,8 @@
         "privacyPolicyURL": "https://rewardvane.com/privacy",
         "termsOfServiceURL": "https://rewardvane.com/terms",
         "defaultPrompt": [
-          "Compare the Chase Sapphire Reserve and the Amex Platinum: fees and the perks each lists.",
-          "Which bonus categories does the Chase Freedom Flex have this quarter, and by when do I activate?",
+          "Compare Chase Sapphire Reserve and Amex Platinum fees and perks",
+          "Which Chase Freedom Flex bonus categories apply this quarter?",
           "When do Marriott Bonvoy points expire?"
         ],
         "brandColor": "#FF6B2C",

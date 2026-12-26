@@ -1,20 +1,11 @@
 # Changelog
 
-## 0.0.8
-
-- Added a visible DeepSeek Harness left-sidebar entry (`sidebar.panellist`) paired with a full-column RewardVane panel (`main`) so the RewardVane starter pane is immediately accessible from the main navigation rail before and after sign-in, alongside the right-sidebar Guide tab (`sidebar.right.pane.tab` and `sidebar.right.pane.tab.title`).
-- Aligned DeepSeek Harness keyed slot descriptors (`main`, `sidebar.right.pane.tab`, `sidebar.right.pane.tab.title`, `tool.call.toolview`) and `dsh.client.inject` (`@deepseek-ai/dsh-client-ui-layout`, `@deepseek-ai/dsh-client-ui-sidebar`, `@deepseek-ai/dsh-client-ui-sidebar-right`, `@deepseek-ai/dsh-client-ui-tool`) with the DeepSeek Harness `0.3.x` client module contract.
-- Replaced the shared multi-host README inside the DeepSeek Harness bundle (`package/README.md` and `.dsh-plugin/README.md`) with a dedicated DeepSeek Harness–only description and localized `locale/*.json` metadata so other AI host plugins are no longer mixed into the Harness plugin detail page.
-- Added a non-empty `docs/DETAIL.md` under the package for the DeepSeek Harness plugin detail page and pointed every `locale/*.json` `meta.detail` at it, so Harness loads the localized metadata and dedicated Harness-only guide without falling back to a root-level README.
-- Moved to strict per-host documentation: `DSH-README.md`, each `openai` README and every mine/harness-specific manifest stay dedicated to their host, while the universal and GitHub README separate host install and update instructions instead of mixing features.
-- Expanded the browser client views and starter panel (dark/light parity, clearer public versus personal states, step-by-step connect guidance, explicit no-leader/error/partial messages, DeepSeek Harness `ToolResultNode.content` parsing) and added per-host isolation assertions to the unit tests.
-- Aligned manifests with 2026 host contracts: DSH package docs and locale exports, Claude Code support/terms URLs, Codex marketplace policies and OpenAI directory copy.
-
 ## 0.0.7
 
-- Switched every host package to the white-background RewardVane logo (`assets/icon.png`, 512×512 PNG) for DeepSeek Harness, OpenAI/ChatGPT, Codex, Claude Code, Antigravity and Gemini CLI.
-- Fixed DeepSeek Harness plugin metadata resolution: the bundle and repository `package.json` now export `./package.json` and `./icon` and declare the sidebar-right and tool client packages in `dsh.client.inject`, so Harness renders the plugin icon instead of dropping it with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
-- Fixed DeepSeek Harness client registration: the right-sidebar tab type is registered in `ctx.sidebarRightTabs` with the package id and a Guide entry, the pane body uses the same id as its key, and tool views are keyed by the real MCP wire names (`mcp__rewardvane-library__*` and `mcp__rewardvane__*`) with prefixed name normalization and the inline pinwheel glyph.
+- Rebuilt the DeepSeek Harness browser client (`dsh.client`) to match RewardVane Desktop quality: official curved orange-and-gold pinwheel brand tile and monochrome sidebar glyph, calm header with one-click OAuth navigation (`pluginNavigation.openBundle`), four-tab workbench (`Today`, `Tools`, `Offers`, `Accounts`) with sub-tools (`Spend`, `Rates`, `Lounges`, `Annual fee`) and direct session launch (`uiWorkspace.startSession`), concrete quick presets, and Desktop-styled `tool.call.toolview` cards parsing both `structuredContent` and `ToolResultNode.content`.
+- Switched every host package to the white-background RewardVane logo (`assets/icon.png`, 512×512 PNG) and aligned DeepSeek Harness package exports (`./package.json`, `./icon`, `./locale/*.json`), keyed slot descriptors (`main`, `sidebar.panellist`, `sidebar.right.pane.tab`, `sidebar.right.pane.tab.title`, `tool.call.toolview`) and `dsh.client.inject`.
+- Separated per-host descriptions and metadata so no single-host bundle mixes unrelated hosts: dedicated `DSH-README.md` + `docs/DETAIL.md` + localized `locale/*.json` for DeepSeek Harness, dedicated `OPENAI-README.md` and sharper starter prompts for OpenAI/ChatGPT, lean `GEMINI.md` for Gemini CLI, `documentationUrl` / `supportUrl` / `termsOfServiceUrl` for Claude Code, and lean host-agnostic skills.
+- Rebuilt the Claude Code `/rewardvane-workspace` terminal pane with a clean header bar, seven numbered count-badged tabs, aligned columnar tables, local `f` filtering, explicit `r` refresh and `q`/Esc close.
 - Tightened guided purchase preparation so confirmed online-only platforms, portals, streaming services and travel portals offer only Online and Mobile wallet payment channels instead of an in-store choice, derived from the shared brand directory rather than merchant-specific rules.
 
 ## 0.0.6
