@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.7
+
+- Switched every host package to the white-background RewardVane logo (`assets/icon.png`, 512×512 PNG) for DeepSeek Harness, OpenAI/ChatGPT, Codex, Claude Code, Antigravity and Gemini CLI.
+- Fixed DeepSeek Harness plugin metadata resolution: the bundle and repository `package.json` now export `./package.json` and `./icon` and declare the sidebar-right and tool client packages in `dsh.client.inject`, so Harness renders the plugin icon instead of dropping it with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- Fixed DeepSeek Harness client registration: the right-sidebar tab type is registered in `ctx.sidebarRightTabs` with the package id and a Guide entry, the pane body uses the same id as its key, and tool views are keyed by the real MCP wire names (`mcp__rewardvane-library__*` and `mcp__rewardvane__*`) with prefixed name normalization and the inline pinwheel glyph.
+- Tightened guided purchase preparation so confirmed online-only platforms, portals, streaming services and travel portals offer only Online and Mobile wallet payment channels instead of an in-store choice, derived from the shared brand directory rather than merchant-specific rules.
+
 ## 0.0.6
 
 - Added a lightweight, credential-free DeepSeek Harness browser client (`dsh.client` with `exports["./client"]`): a right-sidebar RewardVane starter pane available before and after sign-in with quick prompts, card-library starters and explicit MCP OAuth guidance, plus structured tool-result views for purchase rankings, card details, personal workspaces, overviews and task preparation. The client holds no key, makes no network request on its own and never bypasses the DSH MCP manager's explicit OAuth flow.

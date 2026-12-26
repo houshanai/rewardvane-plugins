@@ -18,7 +18,7 @@ For "which card for this purchase", use the `which-card` skill.
 
 ## Check this plugin for updates
 
-Only when asked, check whether the current server advertises the `plugin_check` input. If absent, state the installed version and channel, then direct the person to the same host listing or Git tag. Do not send an unsupported field. When available, call the public `library_status` with `{"plugin_check":{"installed":"0.0.6","source":"github"}}` for this loaded package. If the host reports a different installed build or source, use the host's confirmed values. Never call a personal tool for this. GitHub is a dated observation. If the comparison is unverified, use the host's own listing. Share the returned instructions URL. Never run installers, change channels or advise downgrading.
+Only when asked, check whether the current server advertises the `plugin_check` input. If absent, state the installed version and channel, then direct the person to the same host listing or Git tag. Do not send an unsupported field. When available, call the public `library_status` with `{"plugin_check":{"installed":"0.0.7","source":"github"}}` for this loaded package. If the host reports a different installed build or source, use the host's confirmed values. Never call a personal tool for this. GitHub is a dated observation. If the comparison is unverified, use the host's own listing. Share the returned instructions URL. Never run installers, change channels or advise downgrading.
 
 Use only tools and inputs listed by the connected server. If a condition cannot be expressed, keep it and explain the limitation before continuing.
 

@@ -84,8 +84,10 @@ function refusalOf(result, caught) {
     return 'Personal reading allowance exhausted. Check the reset date in your account.';
   if (reason.match(/not_activated|pairing/i))
     return 'Allow this connection in the RewardVane app on your phone.';
-  if (reason.match(/unauthorized|forbidden|revoked|expired|auth/i))
-    return 'Check the connection and permissions on your phone before opening the workspace again.';
+  if (reason.match(/not connected|not_connected|connect rewardvane/i))
+    return 'Connect RewardVane in this host’s MCP or plugin settings, complete sign-in if asked, then allow the connection in the RewardVane app on your phone before opening the workspace again.';
+  if (reason.match(/unauthorized|forbidden|revoked|expired|auth|oauth/i))
+    return 'Reconnect RewardVane in this host’s MCP settings, complete sign-in, then allow the connection in the RewardVane app on your phone before opening the workspace again.';
   return 'Workspace unavailable. Refresh the host tool list and check that this connection offers get_workspace. You can still ask about supported tasks in chat.';
 }
 

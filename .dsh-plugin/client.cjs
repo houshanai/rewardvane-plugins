@@ -1,4 +1,4 @@
-/* RewardVane client extension for DeepSeek Harness (0.0.6).
+/* RewardVane client extension for DeepSeek Harness (0.0.7).
  *
  * Zero dependencies, holds no sign-in data and makes zero network calls. This module
  * registers two browser-only contributions:
@@ -15,20 +15,36 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.0.6';
+  const VERSION = '0.0.7';
   const PACKAGE_ID = 'rewardvane-plugins';
   const SLUG = 'rewardvane';
-  const TOOL_NAMES = [
+  const PUBLIC_WIRE_PREFIX = 'mcp__rewardvane-library__';
+  const PERSONAL_WIRE_PREFIX = 'mcp__rewardvane__';
+  const PUBLIC_TOOL_NAMES = [
     'best_card_for_purchase',
     'top_cards_for_purchase',
-    'compare_purchase',
     'get_card',
     'compare_cards',
+    'prepare_purchase',
+    'find_cards',
+    'find_benefits',
+    'find_offers',
+    'point_values',
+    'annual_fee_value',
+  ];
+  const PERSONAL_TOOL_NAMES = [
+    'compare_purchase',
     'get_workspace',
     'get_overview',
-    'prepare_purchase',
+    'get_next_actions',
     'prepare_task',
+    'get_status',
   ];
+  const TOOL_NAMES = PUBLIC_TOOL_NAMES.concat(PERSONAL_TOOL_NAMES);
+  const WIRE_TOOL_NAMES = PUBLIC_TOOL_NAMES.map(
+    (name) => PUBLIC_WIRE_PREFIX + name
+  ).concat(PERSONAL_TOOL_NAMES.map((name) => PERSONAL_WIRE_PREFIX + name));
+  const WIRE_PREFIX = /^mcp__(?:rewardvane-library|rewardvane)__/;
   const QUICK_PROMPTS = [
     'Which card pays the most for dining?',
     'Compare two cards side by side',
@@ -59,7 +75,8 @@
     ':root[data-theme=dark] .rv-client{--rv-fg:#f6f3ed;--rv-muted:#c3c4be;--rv-line:#f6f3ed2e;--rv-surface:#f6f3ed14;--rv-soft:#41342c;--rv-tone:#ffb588;--rv-ok:#7fdc9f;--rv-warn:#ffc864;--rv-warn-soft:#3a3022;--rv-on:#171817}',
     '.rv-pane{display:flex;flex-direction:column;gap:14px;padding:16px;min-width:0}',
     '.rv-head{display:flex;align-items:center;gap:10px}',
-    '.rv-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--rv-brand);color:#171817;font-weight:800;font-size:13px;letter-spacing:.02em}',
+    '.rv-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fff;color:var(--rv-brand);border:1px solid var(--rv-line)}',
+    '.rv-glyph{display:block;flex:none}',
     '.rv-title{font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0}',
     '.rv-sub{margin:2px 0 0;color:var(--rv-muted);font-size:12px}',
     '.rv-card{border:1px solid var(--rv-line);border-radius:14px;padding:12px;background:transparent}',
@@ -212,6 +229,70 @@
       };
     }
 
+    function RewardVaneGlyph(props) {
+      const source = objectOf(props || {});
+      const size =
+        typeof source.size === 'number' &&
+        source.size >= 16 &&
+        source.size <= 20
+          ? source.size
+          : 18;
+      const label =
+        typeof source.label === 'string' && source.label !== ''
+          ? source.label
+          : '';
+      const svgProps = {
+        className:
+          'rv-glyph' +
+          (typeof source.className === 'string' && source.className !== ''
+            ? ' ' + source.className
+            : ''),
+        viewBox: '0 0 24 24',
+        width: size,
+        height: size,
+        focusable: 'false',
+      };
+      if (label) {
+        svgProps.role = 'img';
+        svgProps['aria-label'] = label;
+      } else {
+        svgProps['aria-hidden'] = 'true';
+      }
+      const blade = 'M12 12V3l7 4.5L12 12Z';
+      return h(
+        'svg',
+        svgProps,
+        h('path', {
+          d: blade,
+          fill: 'currentColor',
+          transform: 'rotate(0 12 12)',
+        }),
+        h('path', {
+          d: blade,
+          fill: 'currentColor',
+          opacity: '0.82',
+          transform: 'rotate(90 12 12)',
+        }),
+        h('path', {
+          d: blade,
+          fill: 'currentColor',
+          transform: 'rotate(180 12 12)',
+        }),
+        h('path', {
+          d: blade,
+          fill: 'currentColor',
+          opacity: '0.82',
+          transform: 'rotate(270 12 12)',
+        }),
+        h('circle', {
+          cx: '12',
+          cy: '12',
+          r: '1.4',
+          fill: 'currentColor',
+        })
+      );
+    }
+
     function chip(label, tone) {
       return h(
         'span',
@@ -292,7 +373,11 @@
         h(
           'div',
           { className: 'rv-head' },
-          h('span', { className: 'rv-mark', 'aria-hidden': 'true' }, 'RV'),
+          h(
+            'span',
+            { className: 'rv-mark', 'aria-hidden': 'true' },
+            RewardVaneGlyph({ size: 20 })
+          ),
           h(
             'div',
             null,
@@ -471,7 +556,7 @@
         .map((block) => block.text);
     }
 
-    function toolNameOf(props) {
+    function rawToolNameOf(props) {
       const source = objectOf(props);
       const block = objectOf(source.block);
       return textOf(
@@ -482,6 +567,14 @@
           block.toolName ||
           ''
       );
+    }
+
+    function normalizeToolName(name) {
+      return textOf(name).replace(WIRE_PREFIX, '');
+    }
+
+    function toolNameOf(props) {
+      return normalizeToolName(rawToolNameOf(props));
     }
 
     function titleOfTool(toolName) {
@@ -495,6 +588,13 @@
         get_overview: 'Your cards at a glance',
         prepare_purchase: 'Purchase preparation',
         prepare_task: 'Task preparation',
+        find_cards: 'Card library results',
+        find_benefits: 'Card benefits',
+        find_offers: 'Current offers',
+        point_values: 'Point values',
+        annual_fee_value: 'Annual fee value',
+        get_next_actions: 'Next actions',
+        get_status: 'Connection status',
       };
       return titles[toolName] || 'RewardVane result';
     }
@@ -1479,6 +1579,7 @@
       const block = objectOf(source.block);
       const result = objectOf(source.result || block.result);
       const output = objectOf(source.output || block.output);
+      const rawToolName = rawToolNameOf(source);
       const toolName = toolNameOf(source);
       const phase = textOf(source.phase || block.phase || 'result');
       const data = resultData(source);
@@ -1543,7 +1644,10 @@
       }
       return h(
         'div',
-        { className: 'rv-client rv-tool', 'data-tool': toolName || SLUG },
+        {
+          className: 'rv-client rv-tool',
+          'data-tool': rawToolName || toolName || SLUG,
+        },
         h(
           'div',
           { className: 'rv-tool-head' },
@@ -1554,12 +1658,46 @@
       );
     }
 
+    const tabDefinition = {
+      id: PACKAGE_ID,
+      kind: SLUG,
+      title: () => 'RewardVane',
+      guide: [
+        {
+          id: SLUG,
+          order: 45,
+          title: () => 'RewardVane',
+          description: () =>
+            'Card library, purchase ranking and workspace starters',
+          icon: RewardVaneGlyph,
+        },
+      ],
+    };
+
     function apply(ctx) {
-      if (!ctx?.slots || typeof ctx.slots.register !== 'function') {
-        return;
-      }
-      injectStyles();
       const disposers = [];
+      function once(run) {
+        let released = false;
+        return () => {
+          if (released) return;
+          released = true;
+          run();
+        };
+      }
+      function registerTab(registry) {
+        if (!registry || typeof registry.register !== 'function')
+          return undefined;
+        try {
+          const release = registry.register(tabDefinition);
+          if (typeof release !== 'function') return undefined;
+          const safe = once(() => release());
+          disposers.push(safe);
+          return safe;
+        } catch (_error) {
+          // A host without a tab registry keeps its own tabs.
+          return undefined;
+        }
+      }
       function put(descriptor, component) {
         try {
           let dispose;
@@ -1570,30 +1708,58 @@
           } else {
             dispose = ctx.slots.register(descriptor, component);
           }
-          if (typeof dispose === 'function') disposers.push(dispose);
+          if (typeof dispose === 'function')
+            disposers.push(once(() => dispose()));
         } catch (_error) {
           // A host without this slot simply keeps its own renderer.
         }
       }
-      put(
-        {
-          name: 'sidebar.right.pane.tab',
-          key: SLUG,
-          order: 60,
-          label: () => 'RewardVane',
-        },
-        SidebarPane
-      );
-      TOOL_NAMES.forEach((toolName) => {
+      const hasSlots = ctx?.slots && typeof ctx.slots.register === 'function';
+      if (hasSlots) {
+        injectStyles();
         put(
           {
-            name: 'tool.call.toolview',
-            key: toolName,
-            order: 100,
+            name: 'sidebar.right.pane.tab',
+            key: PACKAGE_ID,
+            order: 60,
+            label: () => 'RewardVane',
           },
-          ToolView
+          SidebarPane
         );
-      });
+        WIRE_TOOL_NAMES.forEach((toolName) => {
+          put(
+            {
+              name: 'tool.call.toolview',
+              key: toolName,
+              order: 100,
+            },
+            ToolView
+          );
+        });
+      }
+      if (ctx && typeof ctx.inject === 'function') {
+        try {
+          ctx.inject(['sidebarRightTabs'], (scope) => {
+            if (!scope) return;
+            if (typeof scope.effect === 'function') {
+              try {
+                scope.effect(
+                  () => registerTab(scope.sidebarRightTabs),
+                  'rewardvane: sidebar right tab'
+                );
+              } catch (_error) {
+                registerTab(scope.sidebarRightTabs);
+              }
+            } else {
+              registerTab(scope.sidebarRightTabs);
+            }
+          });
+        } catch (_error) {
+          // Minimal slot-only hosts still mount the pane above.
+        }
+      } else if (ctx?.sidebarRightTabs) {
+        registerTab(ctx.sidebarRightTabs);
+      }
       function dispose() {
         while (disposers.length) {
           const release = disposers.pop();
@@ -1606,7 +1772,7 @@
           }
         }
       }
-      if (typeof ctx.effect === 'function') {
+      if (ctx && typeof ctx.effect === 'function') {
         try {
           ctx.effect(() => dispose, 'rewardvane: client slots');
         } catch (_error) {
@@ -1622,7 +1788,10 @@
       apply: apply,
       SidebarPane: SidebarPane,
       ToolView: ToolView,
+      RewardVaneGlyph: RewardVaneGlyph,
       TOOL_NAMES: TOOL_NAMES,
+      WIRE_TOOL_NAMES: WIRE_TOOL_NAMES,
+      tabDefinition: tabDefinition,
     };
   }
 
